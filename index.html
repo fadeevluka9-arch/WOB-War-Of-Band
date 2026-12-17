@@ -1234,12 +1234,12 @@ function say(who,text,vt){return new Promise(res=>{let done=false,to=null;const 
   const u=ruVoices.length?utter(who,text):null;
   if(u){u.onend=()=>setTimeout(fin,300);to=setTimeout(fin,5000+text.length*110);}else to=setTimeout(fin,1600+text.length*62);});}
 const waitReal=s=>new Promise(r=>setTimeout(r,s*1000));
-async function cutscene(lines){cut.active=true;cut.skipAll=false;document.body.classList.add('cine');exitLock();
+async function cutscene(lines){player.cutGo=null;cut.n=(cut.n||0)+1;cut.active=true;cut.skipAll=false;document.body.classList.add('cine');exitLock();
   if(voiceOn)await Promise.race([Promise.all(lines.filter(L=>L.t).map(L=>loadVo(L.who,L.vt||L.t))),waitReal(4)]);
   try{for(const L of lines){if(L.do)L.do();if(cut.skipAll)continue;if(L.cam){const cm=typeof L.cam==='function'?L.cam():L.cam;cut.cam=new V3(cm[0],cm[1],cm[2]);cut.look=new V3(cm[3],cm[4],cm[5]);if(!player.inside){const gc=groundY(cut.cam.x,cut.cam.z),gl=groundY(cut.look.x,cut.look.z);cut.cam.y+=Math.max(gc,gl);cut.look.y+=gl;}if(L.snap){camera.position.copy(cut.cam);camLook.copy(cut.look);}}
     if(L.until){let brk=false;cut.skip=()=>{brk=true;};const t0=now,r0=performance.now();while(!brk&&!cut.skipAll&&!L.until()&&now-t0<(L.max||6)&&performance.now()-r0<25000)await waitReal(0.05);cut.skip=null;}
     if(L.t)await say(L.who,L.t,L.vt);else if(L.wait)await waitReal(L.wait);}}
-  finally{stopVo();cut.active=false;cut.cam=null;cut.speaker=null;document.body.classList.remove('cine');$('sub').classList.add('hide');try{speechSynthesis.cancel();}catch(e){}}}
+  finally{stopVo();if(player.cutGo){const G2=player.cutGo;player.cutGo=null;ppos.x=G2.x;ppos.z=G2.z;if(G2.face)face(player,G2.face.x,G2.face.z);}cut.active=false;cut.cam=null;cut.speaker=null;document.body.classList.remove('cine');$('sub').classList.add('hide');try{speechSynthesis.cancel();}catch(e){}}}
 function actor(o,x,z,fx,fz){const p=addPerson('actor',o,x,z);if(fx!=null)face(p,fx,fz);return p;}
 
 // ---------- UI ----------
@@ -1871,7 +1871,7 @@ const STORY=[
   await goTo(S,'Едь с бандой к магазину «Ромашка». Можно взять фургон Ящериц или любую машину (E)',{r:6});
   if(player.car)exitCar(true);allies.forEach((a,i)=>{if(a.inCar){a.inCar=false;a.g.visible=true;a.g.position.set(ppos.x+rnd(-1,1),0,ppos.z+rnd(-1,1));pushOut(a.g.position,0.4);}walkIn(a,S.x-3+i*3,S.z+3,2.6,S.x,S.z);});
   await cutscene([
-   {cam:[S.x+6,2.6,S.z+7,S.x,1.6,S.z],snap:1,do:()=>{setTimeout(()=>{player.cutGo={x:S.x,z:S.z+1.8,spd:3,face:{x:S.x,z:S.z}};},500);},until:()=>arrived(...allies)()&&!player.cutGo,max:5},
+   {cam:[S.x+6,2.6,S.z+7,S.x,1.6,S.z],snap:1,do:()=>{const n=cut.n;setTimeout(()=>{if(cut.active&&cut.n===n)player.cutGo={x:S.x,z:S.z+1.8,spd:3,face:{x:S.x,z:S.z}};},500);},until:()=>arrived(...allies)()&&!player.cutGo,max:5},
    {who:'bingo',t:'Макс, заходи и требуй кассу. Мы постоим на шухере!'},
    {who:'max',t:'Ладно… Только быстро!'},
   ]);
