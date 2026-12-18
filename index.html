@@ -2,7 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доставка">
+<meta name="theme-color" content="#16161d">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
 <title>Горячая доставка</title>
 <meta name="claude:search" content="Мультяшная 3D-игра с открытым миром про курьера пиццы в городе Пальмоград. Играется на компьютере и на телефоне боком, с джойстиком и кнопками руля. Сюжетные миссии с озвученными сценами на русском, банды, погони полиции, ограбления магазинов, доставка пиццы, заказы, магазины оружия и одежды, дом героя и сохранения. Похоже на криминальные экшен-игры с открытым городом, но в ярком низкополигональном стиле.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +70,7 @@ body.cine #skiphint{display:block}
 #menu{background:linear-gradient(180deg,#0000 30%,#16161dcc 85%)}
 .card{background:#16161df2;border:3px solid var(--cheese);border-radius:18px;padding:22px 24px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 0 #0006}
 #adv{z-index:31;background:#000c}
+canvas.gl{position:fixed;left:0;top:0;width:100%!important;height:100%!important;display:block}#fsHelp{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}#fsHelp .card{max-width:440px;text-align:left;font-size:15px;line-height:1.45}#fsHelp ol{padding-left:20px;margin:8px 0 14px}body.standalone .fsb{display:none}#hud{left:max(14px,env(safe-area-inset-left))}#right{right:max(14px,env(safe-area-inset-right))}
 #admCorner{position:fixed;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff14;color:#ffffff55;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:11}#admCorner:hover{color:#ffd166;background:#ffffff26}
 #admBtn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:12;font:13px 'Russo One',sans-serif;background:#e63946;color:#fff;border:2px solid #fff;border-radius:10px;padding:5px 12px;letter-spacing:1px;cursor:pointer;opacity:.85}
 #menu .wrap{text-align:center;width:min(640px,100%)}
@@ -170,6 +178,7 @@ body.touch #skipBtn{top:10px;bottom:auto;min-height:40px}
   <button class="btn" id="bNew">Новая игра</button>
   <button class="btn" id="bCont">Продолжить</button>
   <button class="btn alt" id="bHelp">Управление</button>
+  <button class="btn alt fsb" id="bFull">На весь экран</button>
 </div></div>
 
 <div id="help" class="screen hide"><div class="card">
@@ -205,6 +214,7 @@ body.touch #skipBtn{top:10px;bottom:auto;min-height:40px}
   <button class="btn alt" id="bVoice">Голоса: вкл</button>
   <button class="btn alt hide" id="bTilt">Руль наклоном: выкл</button>
   <button class="btn" id="bAdCash" style="background:#06d6a0">Реклама → +$1000</button>
+  <button class="btn alt fsb" id="bFull2">На весь экран</button>
   <button class="btn alt" id="bHelp2">Управление</button>
   <button class="btn alt hide" id="bAdm">Админ-панель</button>
   <button class="btn alt" id="bMenu">Главное меню</button>
@@ -267,9 +277,9 @@ if(!window.THREE){$('load').textContent='Не удалось загрузить 
 const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(('ontouchstart' in window)&&navigator.maxTouchPoints>0);
 if(isTouch)document.body.classList.add('touch');
 const ADM={god:0,carGod:0,fly:0,carFly:0,noCops:0,sj:0,moon:0,slow:0,big:0,inf:0,fast:0,turbo:0};
-const renderer=new THREE.WebGLRenderer({antialias:!isTouch});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?1.25:1.5));
-renderer.setSize(innerWidth,innerHeight);
+renderer.setSize(innerWidth,innerHeight);renderer.domElement.classList.add('gl');
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isTouch?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 
 renderer.domElement.id='cv';
@@ -301,7 +311,8 @@ const envMap=(()=>{const mk=(side)=>{const c=document.createElement('canvas');c.
       for(let i=0;i<9;i++){const w=8+Math.random()*16,h=8+Math.random()*30;x.fillStyle=['#7c8796','#9aa3ad','#6d7684','#b3a89a'][i%4];x.fillRect(i*14+Math.random()*4,64-h,w,h);}}
     return c;};
   const t=new THREE.CubeTexture(['px','nx','py','ny','pz','nz'].map(mk));t.needsUpdate=true;return t;})();
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+let fitW=0,fitH=0;function fitView(){const w=Math.max(1,innerWidth||document.documentElement.clientWidth),h=Math.max(1,innerHeight||document.documentElement.clientHeight);if(w===fitW&&h===fitH)return;fitW=w;fitH=h;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',fitView);addEventListener('orientationchange',()=>{fitView();setTimeout(fitView,150);setTimeout(fitView,500);setTimeout(fitView,1200);});if(window.visualViewport)visualViewport.addEventListener('resize',fitView);setInterval(fitView,400);
 
 const matC=new Map();
 function M(c){let m=matC.get(c);if(!m){m=new THREE.MeshLambertMaterial({color:c});matC.set(c,m);}return m;}
@@ -1197,8 +1208,8 @@ const player={g:makeHuman(OUTFITS[0]),hp:100,armor:0,car:null,yaw:0,pitch:0.18,v
 player.driveMode=localStorage.getItem('gd-drive-mode')||'normal';if(!DMODES[player.driveMode])player.driveMode='normal';
 player.g.rotation.order='YXZ';scene.add(player.g);
 const ppos=player.g.position;
-const WEAP={fists:{name:'Кулаки',dmg:34,rate:.45,range:2.6,melee:1},pistol:{name:'Пистолет',dmg:40,rate:.3,range:60,price:300,ap:60,pack:30},smg:{name:'Автомат',dmg:22,rate:.1,range:55,price:900,ap:120,pack:90},shotgun:{name:'Дробовик',dmg:24,pell:6,rate:.85,range:24,price:1200,ap:90,pack:16}};
-const WORDER=['fists','pistol','smg','shotgun'];
+const WEAP={fists:{name:'Кулаки',dmg:34,rate:.45,range:2.6,melee:1},pistol:{name:'Пистолет',dmg:40,rate:.3,range:60,price:300,ap:60,pack:30},smg:{name:'Автомат',dmg:22,rate:.1,range:55,price:900,ap:120,pack:90},shotgun:{name:'Дробовик',dmg:24,pell:6,rate:.85,range:24,price:1200,ap:90,pack:16},grenade:{name:'Гранаты',dmg:0,rate:.9,range:30,price:700,ap:150,pack:5,thr:1}};
+const WORDER=['fists','pistol','smg','shotgun','grenade'];
 let save={story:0,side:{},stats:{deliv:0,rob:0,contracts:0}};
 
 // ---------- AUDIO ----------
@@ -1403,7 +1414,7 @@ function knockOut(p,byPlayer){p.ko=true;p.koT=0;setIcon(p,TEX.star);sfx.ko();
   if(p.onKO)p.onKO();}
 function findTarget(from,dir,range,cone,filter){let best=null,bs=1e9;for(const p of people){if(p.ko||!p.g.visible||p.kind==='actor'||p.kind==='ally'||p.kind==='friend'||p.kind==='clerk')continue;if(filter&&!filter(p))continue;
   const dx=p.g.position.x-from.x,dz=p.g.position.z-from.z;const d=Math.hypot(dx,dz);if(d>range||d<0.1)continue;const ang=Math.abs(wrapA(Math.atan2(dx,dz)-dir));if(ang>cone+0.6/d)continue;const s=ang*10+d*0.05;if(s<bs&&los(from,p.g.position)){bs=s;best=p;}}return best;}
-const MAG={pistol:12,smg:30,shotgun:6},RELT={pistol:1.3,smg:2.0,shotgun:2.4};
+const MAG={pistol:12,smg:30,shotgun:6,grenade:99},RELT={pistol:1.3,smg:2.0,shotgun:2.4,grenade:0.3};
 const RECOIL={pistol:{kick:.035,heat:.28,base:.012},smg:{kick:.016,heat:.11,base:.028},shotgun:{kick:.085,heat:.7,base:.11}};
 function magOf(w){player.mag=player.mag||{};const tot=player.ammo[w]||0;if(player.mag[w]==null)player.mag[w]=Math.min(MAG[w],tot);if(player.mag[w]>tot)player.mag[w]=tot;return player.mag[w];}
 function startReload(){const w=player.cur;if(WEAP[w].melee||player.car||player.relT)return;const tot=player.ammo[w]||0;if(magOf(w)>=Math.min(MAG[w],tot)){if(!tot&&now-(player.noAmmoT||0)>1){toast('Нет патронов! Купи в «Пушках Пита»');player.noAmmoT=now;}return;}
@@ -1416,7 +1427,26 @@ function bulletHole(x,y,z,dir){const m=holes.length>=50?holes.shift():new THREE.
   puff(x-Math.sin(dir)*0.2,y,z-Math.cos(dir)*0.2,'#bdb7ab',.45,.5,.5,.6);sparks(x-Math.sin(dir)*0.1,y-0.2,z-Math.cos(dir)*0.1,2);noise(.03,3200,.05);}
 function hitFx(x,y,z){for(let i=0;i<6;i++)puff(x+rnd(-.2,.2),y+rnd(-.2,.25),z+rnd(-.2,.2),pick(['#ffffff','#ffd166','#fff3a0']),.3,.28,rnd(1,3),.95);
   const cr=$('cross');cr.classList.add('hit');clearTimeout(cr._ht);cr._ht=setTimeout(()=>cr.classList.remove('hit'),120);noise(.05,320,.25);}
-function updGunFx(){if(muz.visible&&now>muzT){muz.visible=false;muzL.intensity=0;}
+const NADES=[],nadeG=new THREE.SphereGeometry(.13,10,8),nadeM=M('#3f5a2c');
+function throwNade(from){const m=new THREE.Mesh(nadeG,nadeM);m.position.copy(from);m.castShadow=true;scene.add(m);const pw=clamp(0.38-player.pitch*0.8,0.1,0.9);const sp=14;
+  NADES.push({m,vx:Math.sin(player.yaw)*sp*Math.cos(pw),vz:Math.cos(player.yaw)*sp*Math.cos(pw),vy:sp*Math.sin(pw)+2,t:0});player.punchT=now+0.25;beep(320,.08,'triangle',.05);}
+function explode(x,y,z,R,byPlayer){const P=new V3(x,y,z);
+  for(let i=0;i<16;i++)puff(x+rnd(-1.2,1.2),y+rnd(0.2,1.6),z+rnd(-1.2,1.2),pick(['#ff7b00','#ffd166','#ff4d00','#fff3a0']),rnd(1.4,2.6),0.55,rnd(1,4),1);
+  for(let i=0;i<10;i++)puff(x+rnd(-1.5,1.5),y+1,z+rnd(-1.5,1.5),pick(['#222','#3a3a3a','#555']),rnd(1.8,2.8),rnd(1.8,2.8),rnd(1.5,3),0.7);
+  for(let i=0;i<10;i++)puff(x,y+0.3,z,'#d8c8a8',0.8,0.5,0,0.6);
+  muzL.position.set(x,y+2,z);muzL.distance=24;muzL.intensity=2.6;muzT=now+0.25;
+  noise(0.8,110,0.7);noise(0.3,900,0.3);const dP=d2(P,WP);if(dP<45)shake=Math.max(shake,0.7*(1-dP/45));
+  for(const p of people){if(p.ko||p.kind==='actor'||!p.g.visible||p.kind==='ally'||p.kind==='friend')continue;const d=d2(p.g.position,P);if(d<R){const k=1-d/R;damage(p,20+120*k,byPlayer);const dx=(p.g.position.x-x)/(d||1),dz=(p.g.position.z-z)/(d||1);p.shove={vx:dx*(6+10*k),vz:dz*(6+10*k),t:0.45};}}
+  for(const c of cars){if(c.noDmg)continue;const d=d2(c.g.position,P);if(d<R+1.5){const k=1-d/(R+1.5);carImpact(c,10+55*k);if(c.vy!=null)c.vy+=5*k;c.air=Math.max(c.air||0,0.01);}}
+  if(!player.car&&d2(ppos,P)<R)hurtPlayer(35*(1-d2(ppos,P)/R));else if(player.car&&d2(player.car.g.position,P)<R+1)shake=Math.max(shake,0.5);
+  if(byPlayer&&now-lastShootCrime>2){lastShootCrime=now;crime(2,P.clone());}}
+window.__nade={explode,get N(){return NADES}};
+function updNades(){for(let i=NADES.length-1;i>=0;i--){const n=NADES[i],P=n.m.position;n.t+=dt;n.vy-=18*dt;P.x+=n.vx*dt;P.y+=n.vy*dt;P.z+=n.vz*dt;n.m.rotation.x+=dt*8;
+  const gy=player.inside?0:surfY(P.x,P.z);if(P.y<gy+0.13){P.y=gy+0.13;n.vy=Math.abs(n.vy)*0.35;n.vx*=0.6;n.vz*=0.6;}
+  const o=P.clone();if(pushOut(o,0.13)){n.vx*=-0.5;n.vz*=-0.5;P.copy(o);}
+  if(n.t>1.7){scene.remove(n.m);NADES.splice(i,1);explode(P.x,P.y,P.z,7,true);}}
+  for(const p of people){const S=p.shove;if(!S)continue;S.t-=dt;p.g.position.x+=S.vx*dt;p.g.position.z+=S.vz*dt;S.vx*=0.9;S.vz*=0.9;pushOut(p.g.position,0.4);if(S.t<=0)p.shove=null;}}
+function updGunFx(){updNades();if(now>muzT&&muzL.intensity>0){muz.visible=false;muzL.intensity=0;muzL.distance=10;}
   player.heat=Math.max(0,(player.heat||0)-dt*2.2);player.kick=(player.kick||0)*Math.exp(-dt*9);
   if(player.relT&&(player.relW!==player.cur||player.car))player.relT=0;
   if(player.relT&&now>=player.relT){const w=player.relW;player.mag[w]=Math.min(MAG[w],player.ammo[w]||0);player.relT=0;beep(520,.05,'square',.07);noise(.06,1900,.14);}
@@ -1429,6 +1459,7 @@ function playerShoot(){const w=WEAP[player.cur];if(now<player.nextShot||player.c
   player.nextShot=now+w.rate;player.g.rotation.y=player.yaw;player.aimT=now+0.6;
   const from=ppos.clone();from.y=ppos.y+1.4;
   if(!ADM.inf){player.ammo[player.cur]--;player.mag[player.cur]--;}
+  if(w.thr){throwNade(from);return;}
   (player.cur==='shotgun'?sfx.shot:sfx.gun)();noise(.12,180,.18);shootCams(from,player.yaw);
   if(now-lastShootCrime>4){lastShootCrime=now;crime(1,ppos.clone());}
   const K=RECOIL[player.cur];const moving=(player.aSpd||0)>1;const aimK=(rmb||isTouch)?0.6:1;
@@ -1687,6 +1718,14 @@ function showRewardAd(reward,onDone){if(adBusy)return;adBusy=true;let left=5;con
   const iv=setInterval(()=>{left--;if(left===2)$('advImg').src=adURL((i+1)%ADS.length,640,320);tick2();if(left<=0){clearInterval(iv);b.disabled=false;}},1000);
   b.onclick=()=>{if(b.disabled)return;$('adv').classList.add('hide');adBusy=false;onDone();};}
 function adCashOk(){return now>(player.adCashT||0);}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+if(isStandalone())document.body.classList.add('standalone');
+function fsHelp(){const d=document.createElement('div');d.id='fsHelp';d.innerHTML=isIOS?'<div class="card"><h2 style="margin:0 0 6px">На весь экран на iPhone</h2>На iPhone Safari не даёт играм открываться на весь экран сразу. Но можно сделать игру как приложение:<ol><li>Открой сайт игры в <b>Safari</b>.</li><li>Нажми кнопку <b>Поделиться</b> (квадрат со стрелкой вверх).</li><li>Выбери <b>«На экран „Домой“»</b> и нажми <b>Добавить</b>.</li><li>Запускай игру с новой иконки на экране телефона: она откроется на весь экран!</li></ol><button class="btn" id="fsOk">Понятно</button></div>':'<div class="card"><h2 style="margin:0 0 6px">На весь экран</h2>Браузер не разрешил полный экран здесь. Открой сайт игры отдельно (не внутри другой страницы) и нажми кнопку ещё раз, или нажми F11 на компьютере.<br><br><button class="btn" id="fsOk">Понятно</button></div>';document.body.append(d);d.querySelector('#fsOk').onclick=()=>d.remove();}
+function goFull(){if(isStandalone()){toast('Игра уже на весь экран');return;}const el=document.documentElement;const rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  if(rq&&!/iPhone|iPod/.test(navigator.userAgent)){try{const r=rq.call(el,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>fsHelp());}catch(e){fsHelp();}}else fsHelp();}
+$('bFull').onclick=goFull;$('bFull2').onclick=goFull;
 $('bAdCash').onclick=()=>{if(!adCashOk()){toast('Следующая награда через '+Math.ceil(player.adCashT-now)+' сек');return;}showRewardAd('+$1000',()=>{give(1000);sfx.cash();player.adCashT=now+120;toast('+$1000!');});};
 // ===== секретная админ-панель =====
 let admOn=localStorage.getItem('gd-admin')==='1';
@@ -1757,8 +1796,8 @@ function admTp(){const it=SPEC.map(s=>({label:s.name,sub:'',btn:'Туда',act:(
 function admGo(x,z){closePanel();if(player.inside&&!player.car){player.inside=null;}const c=player.car;if(c){c.g.position.set(x,0,z);c.y=null;c.vx=c.vz=0;c.speed=0;}ppos.set(x,surfY(x,z),z);player.vy=0;fade(1);setTimeout(()=>fade(0),250);toast('Телепорт!');}
 function buy(price){if(player.money<price){toast('Не хватает денег');sfx.bad();return false;}give(-price);sfx.cash();return true;}
 function openGuns(){const it=[];
-  for(const k of ['pistol','smg','shotgun']){const w=WEAP[k];if(!player.weapons[k])it.push({label:w.name,sub:`$${w.price} · ${w.pack} патронов в комплекте`,btn:'Купить',act:()=>{if(buy(w.price)){player.weapons[k]=1;player.ammo[k]+=w.pack;player.cur=k;toast(`Куплено: ${w.name}`);}},reopen:openGuns});
-    else it.push({label:`Патроны: ${w.name}`,sub:`$${w.ap} · +${w.pack} (сейчас ${player.ammo[k]})`,btn:'Купить',act:()=>{if(buy(w.ap)){player.ammo[k]+=w.pack;}},reopen:openGuns});}
+  for(const k of ['pistol','smg','shotgun','grenade']){const w=WEAP[k];if(!player.weapons[k])it.push({label:w.name,sub:`$${w.price} · ${w.pack} ${k==='grenade'?'штук':'патронов в комплекте'}`,btn:'Купить',act:()=>{if(buy(w.price)){player.weapons[k]=1;player.ammo[k]=(player.ammo[k]||0)+w.pack;player.cur=k;toast(`Куплено: ${w.name}`);}},reopen:openGuns});
+    else it.push({label:k==='grenade'?'Ещё гранаты':`Патроны: ${w.name}`,sub:`$${w.ap} · +${w.pack} (сейчас ${player.ammo[k]})`,btn:'Купить',act:()=>{if(buy(w.ap)){player.ammo[k]=(player.ammo[k]||0)+w.pack;}},reopen:openGuns});}
   it.push({label:'Бронежилет',sub:`$400 · защищает от пуль (сейчас ${Math.round(player.armor)})`,btn:'Купить',dis:player.armor>=100,act:()=>{if(buy(400))player.armor=100;},reopen:openGuns});
   openPanel('Пушки Пита',`У тебя $${player.money}. Пит: «Выбирай, только без глупостей в моём магазине».`,it);}
 function openClothes(){const it=OUTFITS.map((o,i)=>({col:o.shirt,label:o.name[0].toUpperCase()+o.name.slice(1),sub:player.outfit===i?'Надето сейчас':player.nextOutfit===i?'Выбрано: держи кнопку смены одежды 5 секунд':player.owned.includes(i)?'Уже куплено':`$${o.price}`,btn:player.outfit===i?'Надето':player.owned.includes(i)?'Выбрать':'Купить',dis:player.outfit===i,
@@ -2287,7 +2326,7 @@ function updGps(){gpsT-=dt;if(!target||d2(target,ppos)<10){gpsMesh.visible=false
 // ---------- HUD ----------
 let hudTick=0;
 function updHud(){$('money').textContent='$'+player.money;$('hp').firstChild.style.width=Math.max(0,player.hp)+'%';$('arm').classList.toggle('hide',player.armor<=0);$('arm').firstChild.style.width=player.armor+'%';
-  const w=WEAP[player.cur];$('weap').textContent=w.melee?w.name:(player.relT?`${w.name} · перезарядка…`:`${w.name} · ${magOf(player.cur)} / ${Math.max(0,(player.ammo[player.cur]||0)-magOf(player.cur))}`);
+  const w=WEAP[player.cur];$('weap').textContent=w.melee?w.name:w.thr?`${w.name} · ${player.ammo[player.cur]||0}`:(player.relT?`${w.name} · перезарядка…`:`${w.name} · ${magOf(player.cur)} / ${Math.max(0,(player.ammo[player.cur]||0)-magOf(player.cur))}`);
   let s='';for(let i=1;i<=5;i++)s+=i<=W.level?'<b>★</b>':'★';$('stars').innerHTML=W.level?s:'';$('stars').classList.toggle('flash',W.state==='chase');
   const wd=$('wdesc');if(W.level){const om=player.outfit===W.outfit;const cm=player.car&&player.car.id===W.carId;
     let h=`<div class="h">${W.state==='chase'?'ПОГОНЯ!':'Тебя ищут'}</div>`;if(W.state==='search')h+=W.inZone?'<div style="color:#7fb2ff">Выберись из синего круга на карте!</div>':'<div style="color:#9ef01a">Ты вне круга. Не попадайся на глаза!</div>';if(W.level>=3)h+='<div>Осторожно: блокпосты</div>';if(W.level>=4)h+='<div>За тобой следит вертолёт</div>';h+=`<div>Одежда: ${om?'':'<s>'}${OUTFITS[W.outfit]?OUTFITS[W.outfit].name:'?'}${om?'':'</s> (переоделся!)'}</div>`;
