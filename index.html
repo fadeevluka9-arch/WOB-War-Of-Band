@@ -1053,7 +1053,7 @@ function makeCarMesh(type,col){const g=new THREE.Group();g.rotation.order='YXZ';
       if(pol){for(const x of [-.94,.94])box(.04,.38,1.9,PMat('#f8f9fa'),x,.72,-.1);}
       for(const x of [-1.0,1.0])box(.16,.1,.12,pol?PMat('#16161d'):paint,x,1.06,.9);}
     const fz=van?2.33:(pick2?2.34:2.21),rz=van?-2.35:(pick2?-2.45:-2.23);
-    g.userData.bumpF=add(CG.bumper,trimM,0,.42,fz-.02);g.userData.bumpR=add(CG.bumper,trimM,0,.42,rz+.02);
+    const bmpM=pol?trimM:PMat('#1e2b4d');g.userData.bumpF=add(CG.bumper,bmpM,0,.42,fz-.02);g.userData.bumpR=add(CG.bumper,bmpM,0,.42,rz+.02);
     const d0=g.children.length;box(.9,.2,.04,grilleM,0,.66,fz+.02);
     const ty=van?.95:.88;
     for(const x of [-.66,.66]){const sx=Math.sign(x);
@@ -1069,9 +1069,10 @@ function makeCarMesh(type,col){const g=new THREE.Group();g.rotation.order='YXZ';
     {const pm=pick(PLATES);const pf=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),pm);pf.position.set(0,.42,fz+.125);g.add(pf);const pr=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),pm);pr.position.set(0,.62,rz-.045);pr.rotation.y=Math.PI;g.add(pr);
       box(.54,.15,.02,M('#222'),0,.42,fz+.11);box(.54,.15,.02,M('#222'),0,.62,rz-.03);}
     carDetails(g,type,paint,pol,fz,rz,van,pick2,sport,add,box);g.userData.det=g.children.slice(d0).filter(o=>o!==g.userData.blob);
-    for(const [x,z] of [[-.93,1.35],[.93,1.35],[-.93,-1.35],[.93,-1.35]]){const t=add(CG.tyre,tyreM,x,.42,z);add(CG.rim,rimDarkM,0,0,0,t);add(CG.hub,chromeM,0,0,0,t);for(let k=0;k<5;k++){const sp=add(CG.spoke,chromeM,0,0,0,t);sp.castShadow=false;sp.rotation.x=k*Math.PI*2/5;sp.position.set(0,0,0);}for(const sx of [-1,1])add(CG.sidewall,M('#2b2b2b'),sx*.15,0,0,t);wheels.push(t);}
+    const carRimM=PMat(pick(['#ff8c1a','#ff8c1a','#ffd166','#2ec4b6'])),carHubM=PMat('#1e2b4d');for(const [x,z] of [[-.93,1.35],[.93,1.35],[-.93,-1.35],[.93,-1.35]]){let t;if(window.BLMOTO&&!pol){const B=BLMOTO.g;t=add(B.wTyre,tyreM,x,.42,z);t.scale.set(1.9,1.16,1.16);add(B.wRim,carRimM,0,0,0,t).scale.set(1.45,1,1);add(B.wHub,carHubM,0,0,0,t).scale.set(.6,.86,.86);add(B.wHole,chromeM,0,0,0,t).castShadow=false;}else{t=add(CG.tyre,tyreM,x,.42,z);add(CG.rim,rimDarkM,0,0,0,t);add(CG.hub,chromeM,0,0,0,t);for(let k=0;k<5;k++){const sp=add(CG.spoke,chromeM,0,0,0,t);sp.castShadow=false;sp.rotation.x=k*Math.PI*2/5;sp.position.set(0,0,0);}for(const sx of [-1,1])add(CG.sidewall,M('#2b2b2b'),sx*.15,0,0,t);}wheels.push(t);}
     // doors, handles, mirrors, grille, side skirts
     const bodyM=pol?PMat('#16161d'):paint;const bw=van?.97:(pick2?.99:.95);
+    if(!pol){const nvM=PMat('#1e2b4d'),blM=M('#ffd166');for(const sx of [-1,1]){box(.07,.13,1.62,nvM,sx*(bw+.015),.5,0);for(const bz of [-.6,0,.6])box(.03,.05,.05,blM,sx*(bw+.055),.5,bz).castShadow=false;}}
     if(!sport)for(const sx of [-1,1]){box(.012,.5,.02,trimM,sx*(bw+.035),.78,van?.6:.15);if(!van&&!pick2)box(.012,.5,.02,trimM,sx*(bw+.035),.78,-1.0);
       box(.03,.05,.16,chromeM,sx*(bw+.04),.95,van?.4:-.05);if(!van&&!pick2)box(.03,.05,.16,chromeM,sx*(bw+.04),.95,-1.2);}
     for(const sx of [-1,1]){const mr=box(.18,.11,.09,bodyM,sx*(bw+.12),van?1.55:1.08,van?1.5:.75);mr.userData.body=0;(g.userData.mirrors=g.userData.mirrors||[]).push(mr);box(.02,.08,.07,chromeM,sx*(bw+.21),van?1.55:1.08,van?1.48:.73);
