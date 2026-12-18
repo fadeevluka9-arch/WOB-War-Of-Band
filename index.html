@@ -1108,7 +1108,7 @@ function carBody(c,dt,vf,isP){const P=c.g.position,T=c.T;c.bT=now;
   const h=c.heading,fx=Math.sin(h),fz=Math.cos(h),sx=fz,sz=-fx;
   const acc=c.lvf==null?0:clamp((vf-c.lvf)/Math.max(dt,1e-3),-30,30);c.lvf=vf;
   const n=4,sdt=dt/n;let touched=0,hitV=0;
-  for(let it=0;it<n;it++){let ay=-9.8*(ADM.moon?0.3:1)+(isP&&ADM.carFly&&(keys.Space||tbtn.jump)?(ADM.moon?5:15):0),ap=0,ar=0,cnt=0;const sp=Math.sin(c.p),sr=Math.sin(c.r),cp=Math.cos(c.p),cr=Math.cos(c.r);
+  for(let it=0;it<n;it++){let ay=-9.8*(ADM.moon?0.3:1)+(isP&&ADM.carFly&&(keys.Space||tbtn.jump||tbtn.trick||tbtn.gas&&c.air>0.3)?(ADM.moon?6:21):0),ap=0,ar=0,cnt=0;const sp=Math.sin(c.p),sr=Math.sin(c.r),cp=Math.cos(c.p),cr=Math.cos(c.r);
     for(const q of c.wpts){const wx=P.x+sx*q.x+fx*q.z,wz=P.z+sz*q.x+fz*q.z;const g=surfY(wx,wz);
       const ay2=c.y+q.z*sp+q.x*sr;const comp=g+SUS_R-ay2;q.comp=comp;if(comp<=0)continue;cnt++;
       const vel=c.vy+q.z*cp*c.wp+q.x*cr*c.wr;if(-vel>hitV)hitV=-vel;
@@ -1699,7 +1699,7 @@ function interact(){if(player.car||busyRespawn||busyDoor||player.anim)return;
 function openPanel(t,s,items){panelOpen=true;exitLock();beep(1175,.15,'sine',.06);beep(880,.3,'sine',.06,.12);engineMute();$('pt').textContent=t;$('ps').textContent=s;const L=$('pl');L.innerHTML='';
   for(const it of items){const d=document.createElement('div');d.className='item';if(it.col){const sw=document.createElement('span');sw.className='sw';sw.style.background=it.col;d.append(sw);}
     const tx=document.createElement('div');tx.textContent=it.label;const sm=document.createElement('small');sm.textContent=it.sub||'';tx.append(sm);d.append(tx);
-    const b=document.createElement('button');b.className='btn';b.textContent=it.btn;b.disabled=!!it.dis;b.onclick=()=>{it.act();if(panelOpen&&it.reopen)it.reopen();};d.append(b);L.append(d);}
+    const b=document.createElement('button');b.className='btn';b.textContent=it.btn;b.disabled=!!it.dis;b.onclick=()=>{it.act();try{updHud();}catch(e){}if(panelOpen&&it.reopen)it.reopen();};d.append(b);L.append(d);}
   $('panel').classList.remove('hide');}
 function carMenu(){const items=[];
   const bk=player.car&&player.car.T.bike;for(const k of Object.keys(DMODES))if(k!=='wheelie'||bk)items.push({label:'Езда: '+DMODES[k].n,sub:DMODES[k].d,btn:player.driveMode===k?'Выбран':'Выбрать',dis:player.driveMode===k,act:()=>{player.driveMode=k;localStorage.setItem('gd-drive-mode',k);toast('Режим езды: '+DMODES[k].n);},reopen:carMenu});
@@ -1755,14 +1755,14 @@ function admMe(){openPanel('Админ: я и сила','',[
   admTog('sj','Супер-прыжок','прыжок в 3 раза выше',admMe),
   admTog('fast','Супер-бег','бегаешь в 2 раза быстрее',admMe),
   admTog('inf','Бесконечные патроны','стреляй сколько хочешь',admMe),
-  {label:'+ $10 000',sub:'деньги на счёт',btn:'Дать',act:()=>{give(10000);sfx.cash();},reopen:admMe},
+  {label:'+ $10 000',sub:'деньги на счёт',btn:'Дать',act:()=>{give(10000);sfx.cash();toast('+$10 000!');},reopen:admMe},
   {label:'Всё оружие',sub:'пистолет, автомат, дробовик и 999 патронов',btn:'Дать',act:()=>{for(const w of WORDER){player.weapons[w]=1;if(w!=='fists')player.ammo[w]=999;}sfx.ok();toast('Всё оружие выдано!');},reopen:admMe},
-  {label:'Броня и здоровье',sub:'полное здоровье и бронежилет',btn:'Дать',act:()=>{player.hp=100;player.armor=100;sfx.ok();},reopen:admMe},
+  {label:'Броня и здоровье',sub:'полное здоровье и бронежилет',btn:'Дать',act:()=>{player.hp=100;player.armor=100;sfx.ok();toast('Здоровье и броня полные!');},reopen:admMe},
   {label:'Назад',sub:'',btn:'‹',act:admPanel}]);}
 const ADM_CARS=['sedan','taxi','sport','pickup','van','police','truck','bus','moto','scooter'];
 function admSpawnCar(t){if(player.inside){toast('Выйди на улицу');return;}const F=admFront(t==='bus'||t==='truck'?10:7);const c=addCar(t,null,F.x,F.z,F.h,'parked');c.y=null;c.admin=true;sfx.ok();toast('Появился '+c.T.name+'!');}
 function admCars(){const it=ADM_CARS.map(t=>({label:'Спавн: '+CT[t].name,sub:'появится перед тобой',btn:'Создать',act:()=>{closePanel();admSpawnCar(t);}}));
-  it.push(admTog('turbo','Турбо','машина в 2 раза быстрее',admCars),admTog('carGod','Неубиваемая машина','не мнётся и не горит',admCars),admTog('carFly','Летающая машина','держи Пробел/РУЧНИК — машина взлетает',admCars),
+  it.push(admTog('turbo','Турбо','машина в 2 раза быстрее',admCars),admTog('carGod','Неубиваемая машина','не мнётся и не горит',admCars),admTog('carFly','Летающая машина','держи РУЧНИК или Пробел — машина взлетает, в воздухе ГАЗ тоже поднимает',admCars),
    {label:'Починить машину',sub:'убрать дым и огонь',btn:'Починить',act:()=>{const c=player.car||player.lastCar;if(c&&!c.burnt){c.dmg=0;sfx.ok();toast('Мотор как новый!');}else toast('Сядь в машину');},reopen:admCars},
    {label:'Перекрасить машину',sub:'случайный цвет',btn:'Красить',act:()=>{const c=player.car;if(!c){toast('Сядь в машину');return;}const old=PMat(c.col);const nc=pick(CARCOL);c.col=nc[0];c.colName=nc[1];const nm=PMat(nc[0]);c.g.traverse(m=>{if(m.isMesh&&m.material===old)m.material=nm;});sfx.ok();},reopen:admCars},
    {label:'Взорвать машину рядом',sub:'ближайшую чужую машину',btn:'Бум!',act:()=>{let b=null,bd=40;for(const c of cars){if(c===player.car||c.burnt)continue;const d=d2(c.g.position,ppos);if(d<bd){bd=d;b=c;}}if(b){closePanel();burnCar(b);}else toast('Рядом нет машин');}},
@@ -2482,7 +2482,7 @@ async function boot(){const t0=performance.now();const LD=7000;let ai=rint(0,ADS
   {const left=LD-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));}clearInterval(adI);clearInterval(barI);$('ldBar').style.width='100%';
   $('load').classList.add('hide');$('menu').classList.remove('hide');$('bCont').classList.toggle('hide',!loadData());state='menu';admShow();requestAnimationFrame(loop);}
 if(window.THREE)boot();
-window.__game={groundY,RAMPS,surfY,get RB(){return RB},get rbT(){return rbT},get cutA(){return cut.active},get inside(){return player.inside},get heli(){return heli},roadblocks,zoneR,player,W,people,cars,save,startGame,STORY,get mission(){return mission},cut,setDt:v=>dt=v,update,tickOnce:()=>{update();renderer.render(scene,camera);},get state(){return state},get target(){return target},INT,goInside,goOutside,interact,route,get gpsPts(){return gpsPts},joy,tbtn,tilt,voBuf,damage,clearWanted,enterCar,exitCar,carMenu,DMODES,get skidN(){return skidN},camera,scene,SIDE,startSide,sideAvail,finishEnter,covers:()=>covers};
+window.__game={ADM,groundY,RAMPS,surfY,get RB(){return RB},get rbT(){return rbT},get cutA(){return cut.active},get inside(){return player.inside},get heli(){return heli},roadblocks,zoneR,player,W,people,cars,save,startGame,STORY,get mission(){return mission},cut,setDt:v=>dt=v,update,tickOnce:()=>{update();renderer.render(scene,camera);},get state(){return state},get target(){return target},INT,goInside,goOutside,interact,route,get gpsPts(){return gpsPts},joy,tbtn,tilt,voBuf,damage,clearWanted,enterCar,exitCar,carMenu,DMODES,get skidN(){return skidN},camera,scene,SIDE,startSide,sideAvail,finishEnter,covers:()=>covers};
 }
 </script>
 </body>
