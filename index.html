@@ -34,8 +34,8 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #prog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:320px;text-align:center;pointer-events:none;font-weight:800}
 #prog .bar{width:100%;height:18px}
 #prog .bar i{background:#7CFC8A;width:0}
-#toasts{position:fixed;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
-.toast{background:#000d;padding:8px 16px;border-radius:10px;font-weight:600;animation:tin .25s ease-out}
+#toasts{position:fixed;right:14px;top:236px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none;z-index:5}
+.toast{background:#0008;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:600;opacity:.85;max-width:220px;text-align:right;animation:tin .25s ease-out}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 #cross{position:fixed;left:50%;top:46%;width:0;height:0;pointer-events:none;--sp:7px;--c:#fff}
 #cross i{position:absolute;background:var(--c);box-shadow:0 0 0 1px #000a;border-radius:1px;transition:transform .08s}
@@ -127,7 +127,7 @@ body.touch #obj{top:8px;bottom:auto;max-width:44vw;font-size:13px;padding:6px 10
 body.touch #prompt{bottom:auto;top:26%;font-size:14px}
 body.touch #timer{top:auto;bottom:10px}
 body.touch #cross{top:46%}
-body.touch #toasts{top:auto;bottom:40%}
+body.touch #toasts{top:auto;bottom:auto}
 body.touch #skiphint{display:none!important}
 .tb.car{display:none}
 body.incar .tb.car{display:flex}body.incar #tCloth,body.incar #tFire,body.incar #tJump,body.incar #tAct,body.incar #tWeap,body.incar #tRel,body.incar #joyz,body.incar #joyb{display:none}
@@ -138,7 +138,7 @@ body.cine .tb.car{display:none}
 #tBrake{right:calc(max(18px,env(safe-area-inset-right)) + 110px);bottom:22px;width:80px;height:80px;background:#e63946ee;color:#fff}
 body.incar #lookz{left:40%;width:auto}
 body.touch #skipBtn{top:10px;bottom:auto;min-height:40px}
-@media (max-height:520px){#mini{width:112px;height:112px}#money{font-size:22px}.bar{width:130px;height:9px}#weap{font-size:14px}#stars{font-size:20px}#wdesc{font-size:12px;max-width:180px}#sub{font-size:16px;bottom:12vh}.card{padding:14px 16px}.card h3{font-size:22px}.btn{min-height:42px;font-size:17px;margin:6px 0}#menu h1{font-size:44px}#menu .tag{margin:8px 0 12px;font-size:15px}
+@media (max-height:520px){#toasts{top:128px!important}#mini{width:112px;height:112px}#money{font-size:22px}.bar{width:130px;height:9px}#weap{font-size:14px}#stars{font-size:20px}#wdesc{font-size:12px;max-width:180px}#sub{font-size:16px;bottom:12vh}.card{padding:14px 16px}.card h3{font-size:22px}.btn{min-height:42px;font-size:17px;margin:6px 0}#menu h1{font-size:44px}#menu .tag{margin:8px 0 12px;font-size:15px}
  #tMap{right:calc(max(14px,env(safe-area-inset-right)) + 128px)}#tPause{right:calc(max(14px,env(safe-area-inset-right)) + 184px)}}
 </style>
 </head>
@@ -909,7 +909,7 @@ function carImpact(c,imp,wx,wz){if(ADM.carGod&&c===player.car)return;if(!c||c.bu
     if(front&&u.bumpF&&c.dmg>30){dropPart(c,u.bumpF);u.bumpF=null;}if(back&&u.bumpR&&c.dmg>30){dropPart(c,u.bumpR);u.bumpR=null;}
     if(c.dmg>25&&u.mirrors&&u.mirrors.length&&Math.abs(lx)>0.6&&!front&&!back){const mi=u.mirrors.findIndex(m=>Math.sign(m.position.x)===Math.sign(-lx));if(mi>=0){dropPart(c,u.mirrors[mi]);u.mirrors.splice(mi,1);}}}
   if(c.dmg>40&&!u.cracked){u.cracked=true;c.g.traverse(m=>{if(m.isMesh&&m.material===glassM)m.material=crackedGlassM;});}
-  if(c===player.car&&imp>14)toast(c.dmg>=80?'Машина горит! Выходи скорее!':c.dmg>=60?'Машина сильно повреждена!':'Бам!');
+  if(c===player.car&&imp>14){if(c.dmg>=80&&!c.fireTold){c.fireTold=1;toast('Машина горит!');}}
   if(c.dmg>=100)burnCar(c);}
 function burnCar(c){if(ADM.carGod&&c===player.car)return;if(c.burnt)return;c.burnt=true;c.fireT=14;c.speed=0;if(c.vx!=null){c.vx=c.vz=0;}const P=c.g.position;
   const char=M('#2a2522'),char2=M('#3a3330');c.g.traverse(m=>{if(!m.isMesh)return;if(m.material===headM||m.material===tailM)m.material=char2;if(m.userData.body||m.material===glassM||m.material===crackedGlassM)m.material=m.material===glassM||m.material===crackedGlassM?char2:char;});
@@ -1243,7 +1243,7 @@ async function cutscene(lines){player.cutGo=null;cut.n=(cut.n||0)+1;cut.active=t
 function actor(o,x,z,fx,fz){const p=addPerson('actor',o,x,z);if(fx!=null)face(p,fx,fz);return p;}
 
 // ---------- UI ----------
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),3200);while($('toasts').children.length>4)$('toasts').firstChild.remove();}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),2500);while($('toasts').children.length>3)$('toasts').firstChild.remove();}
 let bigT=null;function big(t,s,dur){$('bigt').textContent=t;$('bigs').textContent=s||'';$('big').classList.remove('hide');clearTimeout(bigT);bigT=setTimeout(()=>$('big').classList.add('hide'),(dur||3)*1000);}
 let objText='';function objective(t){objText=t||'';if(isTouch)objText=objText.replace(/нажми E/g,'нажми МАШИНА').replace(/Нажми F/g,'Нажми ДЕЙСТВИЕ').replace(/нажми E/gi,'нажми МАШИНА');$('obj').textContent=objText;$('obj').classList.toggle('hide',!objText);}
 function give(n){player.money=Math.max(0,player.money+n);}
