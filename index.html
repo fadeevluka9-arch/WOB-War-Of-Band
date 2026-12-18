@@ -107,7 +107,7 @@ body.incar #tMap,body.incar #tPause{display:none}
 #drvMode{position:fixed;left:50%;top:44px;transform:translateX(-50%);font:14px "Russo One",sans-serif;color:#4cc9f0;text-shadow:0 2px 0 #000;pointer-events:none;display:none}body.incar.playing #drvMode{display:block}body.touch #drvMode{top:auto;bottom:12px}body.cine #drvMode{display:none!important}
 #rob{position:fixed;left:50%;top:15%;transform:translateX(-50%);width:420px;max-width:90vw;height:30px;background:#000b;border:2px solid #ffd166;border-radius:15px;overflow:hidden;pointer-events:none;z-index:6}#rob i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2b9348,#ffd166)}#rob span{position:absolute;inset:0;text-align:center;font:14px/26px 'Russo One',sans-serif;color:#fff;text-shadow:0 1px 0 #000}
 #bust{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:260px;height:26px;background:#000a;border:2px solid #3a86ff;border-radius:13px;overflow:hidden;pointer-events:none;z-index:6}#bust i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a86ff,#e63946)}#bust span{position:absolute;inset:0;text-align:center;font:14px/22px 'Russo One',sans-serif;color:#fff;text-shadow:0 1px 0 #000}
-#wheelie{position:fixed;left:50%;top:30%;transform:translateX(-50%);font:28px "Russo One",sans-serif;color:#ffd166;text-shadow:0 3px 0 #000;pointer-events:none}
+#wheelie{position:fixed;left:14px;top:118px;font:15px "Russo One",sans-serif;color:#ffd166;text-shadow:0 3px 0 #000;pointer-events:none}
 #tFire{right:max(18px,env(safe-area-inset-right));bottom:26px;width:96px;height:96px;background:#e63946ee;color:#fff;font-size:16px}
 #tJump{right:calc(max(18px,env(safe-area-inset-right)) + 104px);bottom:18px;width:66px;height:66px}
 #tCar{right:calc(max(18px,env(safe-area-inset-right)) + 16px);bottom:134px;width:66px;height:66px}
@@ -1244,7 +1244,7 @@ function actor(o,x,z,fx,fz){const p=addPerson('actor',o,x,z);if(fx!=null)face(p,
 
 // ---------- UI ----------
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),2500);while($('toasts').children.length>3)$('toasts').firstChild.remove();}
-let bigT=null;function big(t,s,dur){$('bigt').textContent=t;$('bigs').textContent=s||'';$('big').classList.remove('hide');clearTimeout(bigT);bigT=setTimeout(()=>$('big').classList.add('hide'),(dur||3)*1000);}
+let bigT=null;function big(t,s,dur){$('bigt').textContent=t;$('bigs').textContent=s||'';toast(s?t+' · '+s:t);return;$('big').classList.remove('hide');clearTimeout(bigT);bigT=setTimeout(()=>$('big').classList.add('hide'),(dur||3)*1000);}
 let objText='';function objective(t){objText=t||'';if(isTouch)objText=objText.replace(/нажми E/g,'нажми МАШИНА').replace(/Нажми F/g,'Нажми ДЕЙСТВИЕ').replace(/нажми E/gi,'нажми МАШИНА');$('obj').textContent=objText;$('obj').classList.toggle('hide',!objText);}
 function give(n){player.money=Math.max(0,player.money+n);}
 let shake=0;
