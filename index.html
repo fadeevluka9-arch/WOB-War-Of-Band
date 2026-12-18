@@ -810,18 +810,18 @@ function dress(g,o){const p=g.userData.parts;p.lL.material=p.lR.material=p.hip.m
 function faceAnim(u,t,talk){const ph=u.ph||0;const bt=(t+ph)%3.7;const bl=bt<0.12?0.12:1;for(let i=0;i<2;i++)u.eyes[i].scale.y=bl;for(let i=2;i<4;i++)u.eyes[i].visible=bl>0.5;
   if(u.mouth)u.mouth.scale.set(talk?0.85:1,talk?1+Math.abs(Math.sin(t*13+ph))*3.2:1,1);}
 function animHuman(g,spd,t,aim,talk){const u=g.userData;if(u.eyes)faceAnim(u,t,talk);if(u.phone)u.phone.visible=false;u.root.rotation.y=0;const s=Math.min(spd/3.8,1.25),run=spd>4.6;const ph=t*(run?10.5:7.2);const sn=Math.sin(ph),cs=Math.cos(ph);
-  const sw=(run?0.95:0.62)*s;u.legL.rotation.x=sn*sw;u.legR.rotation.x=-sn*sw;u.legL.rotation.z=u.legR.rotation.z=0;
+  const sw=(run?0.95:0.62)*s;const fw=a=>a>0?a:a*0.72;u.legL.rotation.x=fw(sn)*sw;u.legR.rotation.x=fw(-sn)*sw;u.legL.rotation.z=u.legR.rotation.z=0;
   const kb=run?1.35:0.75;u.kneeL.rotation.x=0.05+s*kb*Math.max(0,cs)*(run?1:0.9)+(run?0.25*s:0);u.kneeR.rotation.x=0.05+s*kb*Math.max(0,-cs)*(run?1:0.9)+(run?0.25*s:0);
   const tp=t+(u.ph||0);const breathe=Math.sin(tp*2.2)*0.012;
-  u.root.position.y=s>0.05?Math.abs(cs)*(run?0.09:0.045)*Math.min(1,s)-0.02*s:breathe;u.root.rotation.x=run?0.16*s:0.04*s;
-  u.root.position.x=s<0.05?Math.sin(tp*0.45)*0.03:0;u.root.rotation.z=s<0.05?Math.sin(tp*0.45)*0.025:sn*0.03*s;
-  u.torso.rotation.y=sn*0.12*s;u.torso.rotation.z=s<0.05?Math.sin(tp*1.1)*0.015:0;u.torso.scale.set(1,1+(s<0.05?Math.sin(tp*2.2)*0.008:0),1);
+  u.root.position.y=s>0.05?Math.abs(cs)*(run?0.09:0.045)*Math.min(1,s)-0.02*s:breathe;u.root.rotation.x=run?0.2*s:0.05*s;
+  u.root.position.x=s<0.05?Math.sin(tp*0.45)*0.03:-sn*(run?0.02:0.03)*Math.min(1,s);u.root.rotation.z=s<0.05?Math.sin(tp*0.45)*0.025:sn*0.035*s;u.root.rotation.y=s<0.05?0:-sn*(run?0.12:0.09)*Math.min(1,s);
+  u.torso.rotation.y=sn*(run?0.26:0.2)*Math.min(1.2,s);u.torso.rotation.z=s<0.05?Math.sin(tp*1.1)*0.015:0;u.torso.scale.set(1,1+(s<0.05?Math.sin(tp*2.2)*0.008:0),1);
   const look=s<0.05&&!talk&&!aim?Math.sin(tp*0.33)*0.55*Math.max(0,Math.sin(tp*0.17)):0;
   u.headG.rotation.x=talk?Math.sin(t*8)*0.09:(s<0.05?Math.sin(tp*0.7)*0.04:0.05*s);u.headG.rotation.y=talk?Math.sin(t*2.3)*0.15:-u.torso.rotation.y*0.8+look;
   const ab=(run?0.9:0.55)*s;
-  u.armL.rotation.x=talk?-0.6+Math.sin(t*9)*0.4:-sn*ab;u.armL.rotation.z=s<0.05?0.08+Math.sin(tp*2.2)*0.01:0.1;u.elbL.rotation.x=talk?-0.9:-(run?1.4:0.35)*Math.max(0.15,s)-(s<0.05?0.15:0);
+  u.armL.rotation.x=talk?-0.6+Math.sin(t*9)*0.4:-sn*ab;u.armL.rotation.z=s<0.05?0.08+Math.sin(tp*2.2)*0.01:0.1;u.elbL.rotation.x=talk?-0.9:-(run?1.45+0.2*sn:0.3+0.3*Math.max(0,-sn))*Math.max(0.15,Math.min(1,s))-(s<0.05?0.15:0);
   if(aim){u.armR.rotation.x=-Math.PI/2;u.armR.rotation.z=0;u.elbR.rotation.x=0;u.armL.rotation.x=-1.25;u.armL.rotation.z=-0.55;u.elbL.rotation.x=-0.5;}
-  else{u.armR.rotation.x=talk?-0.3+Math.sin(t*7)*0.3:sn*ab;u.armR.rotation.z=s<0.05?-0.08-Math.sin(tp*2.2)*0.01:-0.1;u.elbR.rotation.x=talk?-0.6:-(run?1.4:0.35)*Math.max(0.15,s)-(s<0.05?0.15:0);}}
+  else{u.armR.rotation.x=talk?-0.3+Math.sin(t*7)*0.3:sn*ab;u.armR.rotation.z=s<0.05?-0.08-Math.sin(tp*2.2)*0.01:-0.1;u.elbR.rotation.x=talk?-0.6:-(run?1.45-0.2*sn:0.3+0.3*Math.max(0,sn))*Math.max(0.15,Math.min(1,s))-(s<0.05?0.15:0);}}
 function posePhone(g,t){const u=g.userData;u.armR.rotation.x=-0.35;u.armR.rotation.z=-0.55;u.elbR.rotation.x=-2.35;if(u.phone)u.phone.visible=true;u.headG.rotation.z=-0.12;u.headG.rotation.y=Math.sin(t*0.8)*0.25;u.armL.rotation.x=Math.sin(t*1.7)*0.25-0.2;u.elbL.rotation.x=-0.6;}
 function poseLook(g,t){const u=g.userData;u.headG.rotation.y=Math.sin(t*0.9)*0.9;u.armL.rotation.z=0.25;u.armR.rotation.z=-0.25;u.elbL.rotation.x=u.elbR.rotation.x=-1.6;u.armL.rotation.x=u.armR.rotation.x=0.35;}
 function poseStretch(g,t){const u=g.userData;const k=Math.max(0,Math.sin(t*1.3));u.armL.rotation.x=u.armR.rotation.x=-2.8*k;u.elbL.rotation.x=u.elbR.rotation.x=-0.5*k;u.root.rotation.x=-0.12*k;u.headG.rotation.x=-0.3*k;}
