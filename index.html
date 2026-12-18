@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +17,7 @@
 <style>
 :root{color-scheme:dark;--red:#e63946;--cheese:#ffd166;--ink:#16161d;--mint:#06d6a0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#16161d;color:#fff;font:16px/1.45 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#16161d;color:#fff;font:16px/1.45 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
 #hud{position:fixed;left:14px;top:12px;pointer-events:none;text-shadow:0 2px 0 #000a}
@@ -70,7 +70,7 @@ body.cine #skiphint{display:block}
 #menu{background:linear-gradient(180deg,#0000 30%,#16161dcc 85%)}
 .card{background:#16161df2;border:3px solid var(--cheese);border-radius:18px;padding:22px 24px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 0 #0006}
 #adv{z-index:31;background:#000c}
-canvas.gl{position:fixed;left:0;top:0;width:100%!important;height:100%!important;display:block}#fsHelp{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}#fsHelp .card{max-width:440px;text-align:left;font-size:15px;line-height:1.45}#fsHelp ol{padding-left:20px;margin:8px 0 14px}body.standalone .fsb{display:none}#hud{left:max(14px,env(safe-area-inset-left))}#right{right:max(14px,env(safe-area-inset-right))}
+body.touch{position:fixed;inset:0;width:100%}canvas.gl{position:fixed;left:0;top:0;width:100%!important;height:100%!important;display:block}#fsHelp{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}#fsHelp .card{max-width:440px;text-align:left;font-size:15px;line-height:1.45}#fsHelp ol{padding-left:20px;margin:8px 0 14px}body.standalone .fsb{display:none}#hud{left:max(14px,env(safe-area-inset-left))}#right{right:max(14px,env(safe-area-inset-right))}
 #admCorner{position:fixed;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff14;color:#ffffff55;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:11}#admCorner:hover{color:#ffd166;background:#ffffff26}
 #admBtn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:12;font:13px 'Russo One',sans-serif;background:#e63946;color:#fff;border:2px solid #fff;border-radius:10px;padding:5px 12px;letter-spacing:1px;cursor:pointer;opacity:.85}
 #menu .wrap{text-align:center;width:min(640px,100%)}
@@ -312,6 +312,7 @@ const envMap=(()=>{const mk=(side)=>{const c=document.createElement('canvas');c.
     return c;};
   const t=new THREE.CubeTexture(['px','nx','py','ny','pz','nz'].map(mk));t.needsUpdate=true;return t;})();
 let fitW=0,fitH=0;function fitView(){const w=Math.max(1,innerWidth||document.documentElement.clientWidth),h=Math.max(1,innerHeight||document.documentElement.clientHeight);if(w===fitW&&h===fitH)return;fitW=w;fitH=h;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+document.addEventListener('gesturestart',e=>e.preventDefault());let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTE<300&&!e.target.closest('button,.tb,input'))e.preventDefault();lastTE=t;},{passive:false});
 addEventListener('resize',fitView);addEventListener('orientationchange',()=>{fitView();setTimeout(fitView,150);setTimeout(fitView,500);setTimeout(fitView,1200);});if(window.visualViewport)visualViewport.addEventListener('resize',fitView);setInterval(fitView,400);
 
 const matC=new Map();
