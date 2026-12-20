@@ -1022,6 +1022,108 @@ function carDetails(g,type,paint,pol,fz,rz,van,pick2,sport,add,box){
   if(pick2||van)for(const sx of [-.6,.6])box(.05,.05,van?3.6:1.0,M('#2a2a2e'),sx,van?2.33:1.88,van?-.2:.4);
   // мягкая тень под машиной
   const bl=new THREE.Mesh(new THREE.PlaneGeometry(2.5,5.2),blobM);bl.rotation.x=-Math.PI/2;bl.position.y=.03;bl.castShadow=false;bl.renderOrder=1;g.add(bl);g.userData.blob=bl;}
+// ---- рисованные текстуры машин (атлас: правый бок, левый бок, перед, зад, верх)
+const CTP={sedan:{doors:[.95,-.12,-1.12],belt:.94,hood:1.18,trunk:-1.55,cab:[-1.5,-1.02,.42,1.15],W:.93,ty:.88,fuel:1},
+ sport:{doors:[.95,-.55],belt:.84,hood:1.12,trunk:-1.65,cab:[-1.6,-.75,.3,1.1],W:.95,ty:.88},
+ pick:{doors:[1.45,-.3],belt:.94,hood:1.55,trunk:null,cab:[-.35,-.1,.85,1.5],W:.975,ty:.88},
+ van:{doors:[1.2,.15,-2.2],belt:1.3,hood:null,trunk:null,cab:null,W:.96,ty:.95}};
+const CTX={},CTG={};
+function carTexMat(bt,variant){const k=bt+variant;if(CTX[k])return CTX[k];
+ const S=1024,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),P=CTP[bt],pol=variant==='pol',taxi=variant==='taxi';
+ const R=(a,b,c,d)=>Math.random()*(b-a)+a;
+ const base=pol?'#15161c':'#ffffff';
+ x.fillStyle=base;x.fillRect(0,0,S,S);
+ const rr=(x0,y0,w,h,r)=>{x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath();};
+ const dirt=(x0,y0,w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${R(70,110)|0},${R(55,85)|0},${R(35,60)|0},${R(.03,a)})`;const r=R(.6,2.6);x.beginPath();x.arc(x0+R(0,w),y0+R(0,h),r,0,7);x.fill();}};
+ // --- бока
+ for(const side of [0,1]){const v0=side?.375:0,SZ=z=>(z+2.5)/5*S,SY=y=>(1-(v0+.375*(y-.1)/2.4))*S,pz=204.8,py=160;
+  const top=SY(2.5),bot=SY(.1);
+  // нижняя тень и блик на плече
+  let g=x.createLinearGradient(0,SY(.3),0,SY(.8));g.addColorStop(0,'rgba(0,0,0,.38)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,SY(.8),S,SY(.3)-SY(.8));
+  g=x.createLinearGradient(0,SY(P.belt-.2),0,SY(P.belt+.02));g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,SY(P.belt+.02),S,SY(P.belt-.2)-SY(P.belt+.02));
+  if(pol){const dz=P.doors;x.fillStyle='#f4f5f7';x.fillRect(SZ(dz[dz.length-1]),SY(P.belt),SZ(dz[0])-SZ(dz[dz.length-1]),SY(.45)-SY(P.belt));x.fillRect(0,SY(2.5),S,SY(P.belt+.02)-SY(2.5));}
+  if(taxi){for(let i=0;i<60;i++)for(let j=0;j<2;j++)if((i+j)%2){x.fillStyle='#111';x.fillRect(SZ(-2.4)+i*14,SY(.72)+j*12-12,14,12);}}
+  // арки: тень вокруг колёс
+  for(const wz of [1.35,-1.35]){const gr=x.createRadialGradient(SZ(wz),SY(.42),.4*py,SZ(wz),SY(.42),.75*py);gr.addColorStop(0,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(SZ(wz)-pz,SY(1.3),2*pz,SY(.1)-SY(1.3));}
+  // порог
+  x.fillStyle='rgba(20,20,24,.85)';x.fillRect(0,SY(.44),S,SY(.3)-SY(.44));x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,SY(.445),S,2);
+  // молдинг по линии окон + уплотнитель
+  x.fillStyle='#0c0c0e';x.fillRect(0,SY(P.belt+.07),S,SY(P.belt-.01)-SY(P.belt+.07));
+  x.fillStyle='#d9dde2';x.fillRect(0,SY(P.belt-.015),S,4);
+  // защитный молдинг на дверях
+  x.fillStyle='rgba(15,15,18,.9)';x.fillRect(SZ(-1.9),SY(.62),SZ(1.9)-SZ(-1.9),7);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(SZ(-1.9),SY(.62),SZ(1.9)-SZ(-1.9),1);
+  // швы дверей и ручки
+  const ds=P.doors.slice().sort((a,b)=>b-a);
+  for(const dz of ds){x.fillStyle='rgba(0,0,0,.75)';x.fillRect(SZ(dz)-1.5,SY(P.belt+.03),3,SY(.4)-SY(P.belt+.03));x.fillStyle='rgba(255,255,255,.35)';x.fillRect(SZ(dz)+1.5,SY(P.belt+.03),1,SY(.4)-SY(P.belt+.03));}
+  for(let i=0;i+1<ds.length;i++){const hz=ds[i+1]+.32,hy=P.belt-.12;
+   x.fillStyle='rgba(0,0,0,.5)';rr(SZ(hz)-26,SY(hy)-6,52,16,7);x.fill();
+   const hg=x.createLinearGradient(0,SY(hy)-6,0,SY(hy)+8);hg.addColorStop(0,'#f4f6f8');hg.addColorStop(1,'#7d858c');x.fillStyle=hg;rr(SZ(hz)-24,SY(hy)-7,48,11,5);x.fill();
+   x.fillStyle='#222';x.fillRect(SZ(hz)+14,SY(hy)-4,6,5);}
+  // нижний шов кузова и линия капота сбоку
+  if(P.hood){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(SZ(P.hood)-1,SY(P.belt+.02),3,SY(P.belt-.25)-SY(P.belt+.02));}
+  // поворотник на крыле
+  x.fillStyle='#ff9f1c';rr(SZ(Math.min(P.doors[0]+.3,1.95))-10,SY(.78)-5,20,10,4);x.fill();x.strokeStyle='#333';x.lineWidth=1.5;x.stroke();
+  // лючок бензобака
+  if(P.fuel&&!side){x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=2;x.beginPath();x.arc(SZ(-1.75),SY(P.belt-.15),12,0,7);x.stroke();}
+  // чёрная средняя стойка
+  if(P.cab&&bt!=='pick'){const bz=bt==='sport'?-.6:-.12;x.fillStyle='#0d0d10';x.fillRect(SZ(bz)-14,SY(2.4),28,SY(P.belt+.06)-SY(2.4));}
+  // надписи
+  if(pol||taxi){x.save();x.translate(SZ(.4),SY(P.belt-.28));if(!side)x.scale(-1,1);x.scale(1,1.3);x.font='bold 46px Arial';x.textAlign='center';x.textBaseline='middle';
+   if(pol){x.fillStyle='#1d4ed8';x.fillText('ПОЛИЦИЯ',0,0);}else{x.fillStyle='#111';x.font='bold 40px Arial';x.fillText('ТАКСИ',0,-20);}x.restore();
+   if(pol){x.fillStyle='#1d4ed8';x.fillRect(SZ(-2.2),SY(.56),SZ(2.2)-SZ(-2.2),14);x.fillStyle='#e11d48';x.fillRect(SZ(-2.2),SY(.56)+14,SZ(2.2)-SZ(-2.2),5);}}
+  if(bt==='van'&&!pol){x.save();x.translate(SZ(-.6),SY(1.6));if(!side)x.scale(-1,1);x.fillStyle='rgba(0,0,0,.18)';x.font='bold 64px Arial';x.textAlign='center';x.fillText('ДОСТАВКА',0,0);x.restore();}
+  dirt(0,SY(.75),S,SY(.3)-SY(.75),2600,.35);dirt(0,top,S,bot-top,1500,.08);
+ }
+ // --- перед и зад
+ for(const rear of [0,1]){const u0=rear?.5:0,FX=xx=>(u0+.25+(rear?xx:-xx)/1.1*.25)*S,FY=y=>(1-(.75+.125*(y-.1)/2.4))*S,px=116,py=53;
+  const w2=FX(1.1)-FX(-1.1);
+  let g=x.createLinearGradient(0,FY(.3),0,FY(.75));g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(u0*S,FY(.75),S/2,FY(.3)-FY(.75));
+  if(pol){x.fillStyle='#15161c';}
+  if(!rear){// решётка
+   x.fillStyle='#141416';rr(FX(.46),FY(.79),FX(-.46)-FX(.46),FY(.53)-FY(.79),6);x.fill();
+   for(let yy=FY(.78);yy<FY(.54);yy+=5){x.fillStyle='#b9c0c7';x.fillRect(FX(.44),yy,FX(-.44)-FX(.44),1.5);}
+   x.strokeStyle='#e6e9ec';x.lineWidth=3;rr(FX(.46),FY(.79),FX(-.46)-FX(.46),FY(.53)-FY(.79),6);x.stroke();
+   x.fillStyle='#e6e9ec';x.beginPath();x.arc(FX(0),FY(.66),6,0,7);x.fill();
+   for(const sx of [-1,1]){x.fillStyle='#101012';rr(FX(sx*.9)<FX(sx*.42)?FX(sx*.9):FX(sx*.42),FY(.9),Math.abs(FX(sx*.9)-FX(sx*.42)),FY(.66)-FY(.9),5);x.fill();
+    x.fillStyle='#e8eef5';x.beginPath();x.arc(FX(sx*.75),FY(.41),5,0,7);x.fill();}
+   x.fillStyle='#0e0e10';rr(FX(.62),FY(.47),FX(-.62)-FX(.62),FY(.36)-FY(.47),4);x.fill();
+   for(let xx=FX(.6);xx<FX(-.6);xx+=6){x.fillStyle='#2a2a2e';x.fillRect(xx,FY(.46),2,FY(.37)-FY(.46));}
+  }else{const ty=P.ty;
+   for(const sx of [-1,1]){const a=FX(sx*.9),b=FX(sx*.42);x.fillStyle='#3a0b0e';rr(Math.min(a,b),FY(ty+.13),Math.abs(a-b),FY(ty-.13)-FY(ty+.13),5);x.fill();
+    x.fillStyle='#d61f2c';x.fillRect(Math.min(a,b)+3,FY(ty+.1),Math.abs(a-b)-6,9);x.fillStyle='#f2f2f2';x.fillRect(Math.min(a,b)+6,FY(ty-.02),18,7);}
+   x.fillStyle='#111';rr(FX(.32),FY(.72),FX(-.32)-FX(.32),FY(.52)-FY(.72),4);x.fill();
+   x.fillStyle='rgba(0,0,0,.6)';x.fillRect(FX(-1.1),FY(.5),w2,FY(.3)-FY(.5));
+   const sg=x.createRadialGradient(FX(.5),FY(.32),2,FX(.5),FY(.32),30);sg.addColorStop(0,'rgba(0,0,0,.8)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(FX(.5)-30,FY(.32)-30,60,60);
+   if(P.trunk){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(FX(-.8),FY(ty+.18),FX(.8)-FX(-.8),2);}}
+  dirt(u0*S,FY(.7),S/2,FY(.2)-FY(.7),700,.3);
+ }
+ // --- верх
+ {const TZ=z=>(z+2.5)/5*S,TX=xx=>(1-(.875+.125*(xx+1.1)/2.2))*S;
+  if(pol){x.fillStyle='#15161c';x.fillRect(0,0,S,S*.125);if(P.cab){x.fillStyle='#f4f5f7';x.fillRect(TZ(P.cab[0]),0,TZ(P.cab[3])-TZ(P.cab[0]),S*.125);}}
+  const g=x.createLinearGradient(0,TX(1),0,TX(-1));g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(0,0,0,.15)');x.fillStyle=g;x.fillRect(0,0,S,S*.125);
+  x.fillStyle='rgba(0,0,0,.7)';
+  if(P.hood){x.fillRect(TZ(P.hood)-1,TX(P.W-.15),3,TX(-P.W+.15)-TX(P.W-.15));for(const s of [-1,1])x.fillRect(TZ(P.hood),TX(s*(P.W-.2))-1,TZ(2.2)-TZ(P.hood),3);}
+  if(P.trunk){x.fillRect(TZ(P.trunk)-1,TX(P.W-.15),3,TX(-P.W+.15)-TX(P.W-.15));}
+  if(P.cab){x.fillStyle='#0b0b0d';x.fillRect(TZ(P.cab[3])-4,TX(.8),18,TX(-.8)-TX(.8));
+   if(bt==='sport'){x.fillStyle='#0b0b0d';rr(TZ(-.5),TX(.45),TZ(.15)-TZ(-.5),TX(-.45)-TX(.45),6);x.fill();}
+   if(taxi){}}
+  dirt(0,0,S,S*.125,500,.12);}
+ const t=new THREE.CanvasTexture(cv);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const m=new THREE.MeshPhongMaterial({color:'#fff',map:t,shininess:140,specular:'#9a9a9a',envMap,combine:THREE.MixOperation,reflectivity:.28});
+ CTX[k]=m;return m;}
+function carUV(bt,part){const k=bt+part;if(CTG[k])return CTG[k];const src=CG[k];if(!src)return null;
+ const g=src.index?src.toNonIndexed():src.clone(),p=g.attributes.position.array,n=p.length/3,uv=new Float32Array(n*2);
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+ for(let t=0;t<n;t+=3){a.fromArray(p,t*3);b.fromArray(p,t*3+3);c.fromArray(p,t*3+6);b.sub(a);c.sub(a);const fn=b.cross(c).normalize();
+  const ax=Math.abs(fn.x),ay=Math.abs(fn.y),az=Math.abs(fn.z);
+  for(let i=0;i<3;i++){const X=p[(t+i)*3],Y=p[(t+i)*3+1],Z=p[(t+i)*3+2];let u,v;
+   if(ax>=ay*.9&&ax>=az){u=(Z+2.5)/5;v=(fn.x>0?0:.375)+.375*(Y-.1)/2.4;}
+   else if(ay>=az){u=(Z+2.5)/5;v=.875+.125*(X+1.1)/2.2;}
+   else if(fn.z>0){u=.25-X/1.1*.25;v=.75+.125*(Y-.1)/2.4;}
+   else{u=.75+X/1.1*.25;v=.75+.125*(Y-.1)/2.4;}
+   uv[(t+i)*2]=u;uv[(t+i)*2+1]=Math.min(Math.max(v,0),1);}}
+ g.setAttribute('uv',new THREE.BufferAttribute(uv,2));CTG[k]=g;return g;}
+const CTPM={};function texPaint(bt,variant,col){const k=bt+variant+(variant==='pol'?'':col);if(CTPM[k])return CTPM[k];const m=carTexMat(bt,variant).clone();m.color.set(variant==='pol'?'#ffffff':col);CTPM[k]=m;return m;}
 function makeCarMesh(type,col){const g=new THREE.Group();g.rotation.order='YXZ';const add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||g).add(o);if(!p&&(m===paint||m===glassM||(m.isMeshPhongMaterial&&m.envMap&&m!==chromeM&&m!==rimDarkM&&geo.type!=='CylinderGeometry')))o.userData.body=1;if(m===glassM)o.renderOrder=3;if(m===headM)(g.userData.heads=g.userData.heads||[]).push(o);if(m===tailM)(g.userData.tails=g.userData.tails||[]).push(o);return o;};const box=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z);const wheels=[];
   const paint=PMat(col);
   if(type==='moto'&&window.BLMOTO){const B=BLMOTO,bp=PMat(pick(['#ff9500','#ff8000','#ffaa00','#ff9500','#2ec4b6','#ff3b30'])),nv=PMat('#1e2b4d'),mt=new THREE.MeshPhongMaterial({color:'#a9b2bb',shininess:90,specular:'#ddd'}),bk=M('#1b1c20'),orM=PMat('#ff8c1a');
@@ -1044,15 +1146,16 @@ function makeCarMesh(type,col){const g=new THREE.Group();g.rotation.order='YXZ';
     for(const z of [.82,-.7]){const t=add(CG.sTyre,tyreM,0,.3,z);add(CG.sRim,chromeM,0,0,0,t);wheels.push(t);}}
   else{const van=type==='van',pol=type==='police';
     const sport=type==='sport',pick2=type==='pickup',taxi=type==='taxi';
-    if(sport){add(CG.sportBody,paint,0,0,0);if(CG.sportFrame){add(CG.sportFrame,paint,0,0,0);add(CG.sportGlass,glassM,0,0,0);add(CG.sportLip,paint,0,0,0);}else{add(CG.sportCab,glassM,0,0,0);add(new THREE.BoxGeometry(1.42,.05,.9),paint,0,1.33,-.25);}box(1.8,.06,.4,trimM,0,1.0,-2.05);for(const x of [-.7,.7])box(.06,.2,.1,trimM,x,.9,-2.05);box(.3,.04,1.6,M('#fff'),0,.86,.3);}
-    else if(pick2){add(CG.pickBody,paint,0,0,0);if(CG.pickFrame){add(CG.pickFrame,paint,0,0,0);add(CG.pickGlass,glassM,0,0,0);add(CG.pickLip,paint,0,0,0);}else{add(CG.pickCab,glassM,0,0,0);add(new THREE.BoxGeometry(1.62,.05,.8),paint,0,1.85,.38);}box(1.9,.05,2.0,M('#333'),0,1.05,-1.3);for(const x of [-.95,.95])box(.08,.35,2.1,paint,x,1.25,-1.3);box(1.9,.35,.08,paint,0,1.25,-2.38);}
-    else if(van){add(CG.vanBody,paint,0,0,0);if(CG.vanLip)add(CG.vanLip,paint,0,0,0);add(CG.vanGlass,glassM,0,0,0);
+    const bt=sport?'sport':pick2?'pick':van?'van':'sedan',tp=texPaint(bt,pol?'pol':taxi?'taxi':'n',col),cU=k=>carUV(bt,k)||CG[bt+k];
+    if(sport){add(cU('Body'),tp,0,0,0);if(CG.sportFrame){add(cU('Frame'),tp,0,0,0);add(CG.sportGlass,glassM,0,0,0);add(cU('Lip'),tp,0,0,0);}else{add(CG.sportCab,glassM,0,0,0);add(new THREE.BoxGeometry(1.42,.05,.9),paint,0,1.33,-.25);}box(1.8,.06,.4,trimM,0,1.0,-2.05);for(const x of [-.7,.7])box(.06,.2,.1,trimM,x,.9,-2.05);box(.3,.04,1.6,M('#fff'),0,.86,.3);}
+    else if(pick2){add(cU('Body'),tp,0,0,0);if(CG.pickFrame){add(cU('Frame'),tp,0,0,0);add(CG.pickGlass,glassM,0,0,0);add(cU('Lip'),tp,0,0,0);}else{add(CG.pickCab,glassM,0,0,0);add(new THREE.BoxGeometry(1.62,.05,.8),paint,0,1.85,.38);}box(1.9,.05,2.0,M('#333'),0,1.05,-1.3);for(const x of [-.95,.95])box(.08,.35,2.1,paint,x,1.25,-1.3);box(1.9,.35,.08,paint,0,1.25,-2.38);}
+    else if(van){add(cU('Body'),tp,0,0,0);if(CG.vanLip)add(cU('Lip'),tp,0,0,0);add(CG.vanGlass,glassM,0,0,0);
       for(const x of [-.97,.97])box(.03,.5,.75,glassM,x,1.72,1.1);box(1.94,.06,4.5,M('#ddd'),0,1.25,0);}
-    else{if(taxi){const sg=new THREE.Mesh(new THREE.BoxGeometry(.9,.3,.3),new THREE.MeshBasicMaterial({map:taxiSignT}));sg.position.set(0,1.82,-.3);g.add(sg);}add(CG.sedanBody,pol?PMat('#16161d'):paint,0,0,0);
-      if(CG.sedanFrame){add(CG.sedanFrame,pol?PMat('#f8f9fa'):paint,0,0,0);add(CG.sedanGlass,glassM,0,0,0);add(CG.sedanLip,pol?PMat('#16161d'):paint,0,0,0);}
+    else{if(taxi){const sg=new THREE.Mesh(new THREE.BoxGeometry(.9,.3,.3),new THREE.MeshBasicMaterial({map:taxiSignT}));sg.position.set(0,1.82,-.3);g.add(sg);}add(cU('Body'),tp,0,0,0);
+      if(CG.sedanFrame){add(cU('Frame'),tp,0,0,0);add(CG.sedanGlass,glassM,0,0,0);add(cU('Lip'),tp,0,0,0);}
       else{add(CG.sedanCab,glassM,0,0,0);add(new THREE.BoxGeometry(1.48,.05,1.12),pol?PMat('#f8f9fa'):paint,0,1.668,-.3);
       for(const x of [-.82,.82])box(.05,.56,.07,pol?PMat('#f8f9fa'):paint,x,1.3,-.28);}
-      if(pol){for(const x of [-.94,.94])box(.04,.38,1.9,PMat('#f8f9fa'),x,.72,-.1);}
+      
       for(const x of [-1.0,1.0])box(.16,.1,.12,pol?PMat('#16161d'):paint,x,1.06,.9);}
     const fz=van?2.33:(pick2?2.34:2.21),rz=van?-2.35:(pick2?-2.45:-2.23);
     const bmpM=pol?trimM:PMat('#1e2b4d');g.userData.bumpF=add(CG.bumper,bmpM,0,.42,fz-.02);g.userData.bumpR=add(CG.bumper,bmpM,0,.42,rz+.02);
