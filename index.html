@@ -248,6 +248,7 @@ function bumpH(x,z){let y=0;for(const b of KOCHKI){const dx=x-b.x,dz=z-b.z;if(Ma
 function groundY(x,z){if(x>1500||(x>-284&&Math.abs(z)<284))return 0;const S=4,gx=Math.floor(x/S)*S,gz=Math.floor(z/S)*S,fx=(x-gx)/S,fz=(z-gz)/S;const a=gH0(gx,gz),b=gH0(gx+S,gz),c=gH0(gx,gz+S),d=gH0(gx+S,gz+S);
   if(fx+fz<=1)return a+(b-a)*fx+(c-a)*fz;return d+(c-d)*(1-fx)+(b-d)*(1-fz);}
 const offCity=P=>P.x<1500&&(P.x<-288||Math.abs(P.z)>288);
+function curbY(x,z){if(x>1500||Math.abs(x)>H||Math.abs(z)>H)return 0;const i=Math.floor((x+H)/CELL),j=Math.floor((z+H)/CELL);if(i>=0&&j>=0&&i<N&&j<N&&Math.abs(x-bc(i))<27&&Math.abs(z-bc(j))<27)return .245;for(const p of PLAZA){if(p.vert?(Math.abs(x-p.x)<8.1&&Math.abs(z-p.z)<(CELL-16)/2+.2):(Math.abs(z-p.z)<8.1&&Math.abs(x-p.x)<(CELL-16)/2+.2))return .255;}return 0;}
 const FROADS=[[[-283,0],[-420,0],[-480,-120],[-470,-380],[-300,-440],[-140,-440],[-140,-283]],[[-283,140],[-400,200],[-430,380],[-200,450],[0,440],[0,283]]];
 const KOCHKI=[];for(const L of FROADS){let acc=0;for(let i=0;i<L.length-1;i++){const [ax,az]=L[i],[bx,bz]=L[i+1];const len=Math.hypot(bx-ax,bz-az);
   for(let t=30-acc;t<len-10;t+=48){const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len;if(hillAmt(x,z)>0.6)KOCHKI.push({x,z,dx:(bx-ax)/len,dz:(bz-az)/len,h:KOCHKI.length%3===1?1.4:0.95});}acc=(acc+len)%48;}}
@@ -933,7 +934,7 @@ function makeHuman(o){const g=new THREE.Group();g.rotation.order='YXZ';const roo
   const legL=piv(-.15,.9),legR=piv(.15,.9),kneeL=piv(0,-.46,legL),kneeR=piv(0,-.46,legR);
   const lL=add(G.thigh,pm,0,0,0,legL),lR=add(G.thigh,pm,0,0,0,legR);
   const sL2=add(G.shin,pm,0,0,0,kneeL),sR2=add(G.shin,pm,0,0,0,kneeR),kL=add(G.knee,pm,0,0,0,kneeL),kR=add(G.knee,pm,0,0,0,kneeR);
-  for(const p of [kneeL,kneeR]){add(G.shoe,shoeM,0,-.42,.07,p);add(G.sole,M('#151515'),0,-.42,.07,p);}
+  for(const p of [kneeL,kneeR]){add(G.shoe,shoeM,0,-.42,.07,p).scale.set(1.12,1.15,1.08);add(G.sole,M('#151515'),0,-.42,.07,p);}
   const torso=piv(0,0);
   const hip=add(G.hip,HM(o.pants,'hip'),0,.98,0);hip.scale.set(.97,.9,.9);
   const body=add(G.body,HM(o.shirt,'torso'+hLogo(o.shirt)),0,0,0,torso);const collar=add(G.collar,sm,0,1.72,0,torso);
@@ -1761,7 +1762,7 @@ function exitCar(animate){const c=player.car;if(!c)return;const h=c.heading;cons
 // ---------- NPC UPDATE ----------
 function moveTo(p,tx,tz,spd){const P=p.g.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<0.05){p.spd=0;return d;}const s=Math.min(spd*dt,d);const x0=P.x,z0=P.z;P.x+=dx/d*s;P.z+=dz/d*s;const ry=Math.atan2(dx,dz);p.g.rotation.y+=wrapA(ry-p.g.rotation.y)*Math.min(1,dt*10);pushOut(P,0.4);
   const mv=dt>0?Math.hypot(P.x-x0,P.z-z0)/dt:spd;p.aSpd=(p.aSpd==null?mv:p.aSpd+(mv-p.aSpd)*Math.min(1,dt*10));p.spd=p.aSpd<0.4?0:Math.min(spd,p.aSpd);return d;}
-function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P.x,P.z):0;
+function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P.x,P.z):curbY(P.x,P.z);
   if(p.ko){p.koT+=dt;p.g.rotation.x+=(-Math.PI/2-p.g.rotation.x)*Math.min(1,dt*8);poseKO(p.g);P.y=gy+0.25;if(p.icon){p.icon.position.set(P.x,1.4,P.z);p.icon.material.rotation+=dt*3;}
     if(p.koT>7&&!p.keep){if(p.kind==='ped'&&d2(P,ppos)>25){placePed(p,ppos);}else if(p.kind==='cop'||p.kind==='enemy'&&!p.mission)removePerson(p);}return;}
   if(p.lie){p.g.rotation.x+=(-Math.PI/2-p.g.rotation.x)*Math.min(1,dt*(p.lieSpd||4));P.y=gy+0.25*Math.min(1,-p.g.rotation.x/1.4);poseKO(p.g);if(p.lieTalk)faceAnim(p.g.userData,p.t,cut.speaker===p);return;}
@@ -2652,7 +2653,7 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c&&!busyDoor)p
   if(l){vx/=l;vz/=l;ppos.x+=vx*sp*dt;ppos.z+=vz*sp*dt;}
   const firing=mouseDown||tbtn.fire;const aiming=firing||rmb||player.aimT>now;player.aiming=aiming;
   if(aiming)player.g.rotation.y+=wrapA(player.yaw-player.g.rotation.y)*Math.min(1,dt*15);else if(l)player.g.rotation.y+=wrapA(Math.atan2(vx,vz)-player.g.rotation.y)*Math.min(1,dt*10);
-  const gy=player.inside?0:surfY(ppos.x,ppos.z);if(ppos.y<gy-0.5)ppos.y=gy;if(ADM.fly){player.vy=0;const up=(keys.Space||tbtn.jump?1:0)-(keys.KeyZ||keys.ControlLeft?1:0);ppos.y=Math.min(160,Math.max(gy,ppos.y+up*10*dt-(l&&f>0?Math.sin(player.pitch-0.18)*sp*f*dt:0)));}
+  const gy=player.inside?0:Math.max(surfY(ppos.x,ppos.z),curbY(ppos.x,ppos.z));if(ppos.y<gy-0.5)ppos.y=gy;if(ADM.fly){player.vy=0;const up=(keys.Space||tbtn.jump?1:0)-(keys.KeyZ||keys.ControlLeft?1:0);ppos.y=Math.min(160,Math.max(gy,ppos.y+up*10*dt-(l&&f>0?Math.sin(player.pitch-0.18)*sp*f*dt:0)));}
   else{if((keys.Space||tbtn.jump)&&ppos.y<=gy+0.001)player.vy=ADM.sj?17:6;player.vy-=18*(ADM.moon?0.3:1)*dt;ppos.y=Math.max(gy,ppos.y+player.vy*dt);}if(ppos.y===gy)player.vy=Math.max(0,player.vy);
   if(!ADM.fly||ppos.y<1){pushOut(ppos,0.4);bumpPeople(ppos);}
   const moved=dt>0?Math.hypot(ppos.x-bx0,ppos.z-bz0)/dt:0;player.aSpd=(player.aSpd||0)+(Math.min(sp,moved)-(player.aSpd||0))*Math.min(1,dt*12);const asp=player.aSpd<0.4?0:player.aSpd;
