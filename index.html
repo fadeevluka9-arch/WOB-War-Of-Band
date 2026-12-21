@@ -1115,7 +1115,7 @@ function face(p,x,z){const g=p.g||p;g.rotation.y=Math.atan2(x-g.position.x,z-g.p
 const CORN=[[1,1],[-1,1],[-1,-1],[1,-1]];
 function cornerPt(bx,bz,ci){return new V3(bc(bx)+CORN[ci][0]*24.5,0,bc(bz)+CORN[ci][1]*24.5);}
 function placePed(p,near){let bx,bz,tries=0;do{bx=rint(0,N-1);bz=rint(0,N-1);tries++;}while(near&&tries<40&&(Math.hypot(bc(bx)-near.x,bc(bz)-near.z)>150||Math.hypot(bc(bx)-near.x,bc(bz)-near.z)<45));
-  p.bx=bx;p.bz=bz;p.ci=rint(0,3);p.dir=Math.random()<.5?1:-1;const c=cornerPt(bx,bz,p.ci);const n=cornerPt(bx,bz,(p.ci+p.dir+4)%4);const t=Math.random();p.g.position.set(c.x+(n.x-c.x)*t,0,c.z+(n.z-c.z)*t);p.ci=(p.ci+p.dir+4)%4;p.tgt=n;p.state='walk';p.ko=false;p.hp=p.max;p.g.rotation.x=0;p.g.position.y=0;p.g.visible=true;setIcon(p,null);p.walkSpd=rnd(1.2,1.8);}
+  p.bx=bx;p.bz=bz;p.ci=rint(0,3);p.dir=Math.random()<.5?1:-1;const c=cornerPt(bx,bz,p.ci);const n=cornerPt(bx,bz,(p.ci+p.dir+4)%4);const t=Math.random();p.g.position.set(c.x+(n.x-c.x)*t,0,c.z+(n.z-c.z)*t);p.ci=(p.ci+p.dir+4)%4;p.tgt=n;p.state='walk';p.ko=false;p.downT=0;p.hp=p.max;p.g.rotation.x=0;p.g.position.y=0;p.g.visible=true;setIcon(p,null);p.walkSpd=rnd(1.2,1.8);}
 function spawnPed(near){const p=addPerson('ped',randLook(),0,0);placePed(p,near);return p;}
 
 // ---------- CARS ----------
@@ -1701,7 +1701,7 @@ function copNear(pos,r){for(const p of people)if(p.kind==='cop'&&!p.ko&&d2(p.g.p
 function crime(sev,pos){if(mission&&mission.noCops)return;const cid=++crimeSeq;const car=crimeCar(pos);
   if(copNear(pos,45)){report(sev,pos,car,cid);W.state='chase';W.seenT=0;return;}
   let callers=0;const willCall=Math.random()<(sev>=2?0.55:0.3);
-  for(const p of people){if(p.kind!=='ped'||p.ko)continue;const d=d2(p.g.position,pos);if(d>32)continue;
+  for(const p of people){if(p.kind!=='ped'||p.ko||p.downT>now)continue;const d=d2(p.g.position,pos);if(d>32)continue;
     if(willCall&&p.state!=='calling'&&callers<2&&Math.random()<0.5&&los(p.g.position,pos)){p.state='calling';p.timer=rnd(3,4.5);p.rep={sev,pos:pos.clone(),car,cid};setIcon(p,TEX.alert);callers++;if(callers===1)npcSay(p,'ped_call');beep(1400,.08,'square',.03*vol3d(p.g.position),.3);}
     else if(p.state!=='calling'){p.state='flee';p.timer=rnd(5,8);p.threat=pos.clone();if(Math.random()<0.5)npcSay(p,'ped_flee');}}}
 function clearWanted(msg){if(W.level&&msg)toast(msg);W.inZone=false;W.level=0;W.state='none';W.outfit=-1;W.carId=null;W.carDesc='';W.reported={};
@@ -1788,6 +1788,8 @@ function damage(p,d,byPlayer){if(p.ko||p.kind==='actor')return;if(byPlayer&&(p.k
 function knockOut(p,byPlayer){p.ko=true;p.koT=0;setIcon(p,TEX.star);sfx.ko();
   if(byPlayer){if(p.kind==='ped')crime(1,p.g.position.clone());else if(p.kind==='cop')crime(2,p.g.position.clone());else if(p.kind==='target')crime(2,p.g.position.clone());else if(p.kind==='enemy'&&p.crimeKO)crime(1,p.g.position.clone());}
   if(p.onKO)p.onKO();}
+function aimDown(){for(const p of people){if(p.kind!=='ped'||p.ko||!p.g.visible||p.downT>now)continue;const P=p.g.position;const dx=P.x-ppos.x,dz=P.z-ppos.z,d=Math.hypot(dx,dz);if(d>20||d<0.3)continue;if(Math.abs(wrapA(Math.atan2(dx,dz)-player.yaw))>0.35+0.8/d||!los(ppos,P))continue;
+  p.downT=now+60;if(p.state==='calling'){setIcon(p,null);}p.state='down';p.act=null;p.idleT=0;if(Math.random()<0.6)npcSay(p,'ped_flee');}}
 function findTarget(from,dir,range,cone,filter){let best=null,bs=1e9;for(const p of people){if(p.ko||!p.g.visible||p.kind==='actor'||p.kind==='ally'||p.kind==='friend'||p.kind==='clerk')continue;if(filter&&!filter(p))continue;
   const dx=p.g.position.x-from.x,dz=p.g.position.z-from.z;const d=Math.hypot(dx,dz);if(d>range||d<0.1)continue;const ang=Math.abs(wrapA(Math.atan2(dx,dz)-dir));if(ang>cone+0.6/d)continue;const s=ang*10+d*0.05;if(s<bs&&los(from,p.g.position)){bs=s;best=p;}}return best;}
 const MAG={pistol:12,smg:30,shotgun:6,grenade:99},RELT={pistol:1.3,smg:2.0,shotgun:2.4,grenade:0.3};
@@ -1909,6 +1911,7 @@ function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P
   if(cut.active&&p.kind!=='ped'){animHuman(p.g,0,p.t,!!p.cutAim,cut.speaker===p);return;}
   switch(p.kind){
   case 'ped':case 'target':
+    if(p.downT){if(p.downT>now){const u=p.g.userData;p.g.rotation.x+=(Math.PI/2-p.g.rotation.x)*Math.min(1,dt*6);P.y=gy+0.2;animHuman(p.g,0,p.t,false,false);poseKO(p.g);u.armL.rotation.x=u.armR.rotation.x=-2.8;u.armL.rotation.z=0.5;u.armR.rotation.z=-0.5;u.elbL.rotation.x=u.elbR.rotation.x=-1.6+Math.sin(p.t*3)*0.05;u.headG.rotation.y=0;u.legL.rotation.z=0.12;u.legR.rotation.z=-0.12;if(u.eyes){u.eyes[0].scale.y=u.eyes[1].scale.y=1;}return;}else{p.downT=0;p.g.rotation.x=0;p.state='flee';p.timer=5;p.threat=ppos.clone();}}
     if(p.kind==='target'&&p.aggro){p.state='flee';p.threat=ppos.clone();p.timer=3;}
     if(p.state==='calling'){p.timer-=dt;animHuman(p.g,0,p.t,false,true);posePhone(p.g,p.t);face(p,ppos.x,ppos.z);if(p.timer<=0){setIcon(p,null);report(p.rep.sev,p.rep.pos,p.rep.car,p.rep.cid);p.state='flee';p.timer=6;p.threat=p.rep.pos;}return;}
     if(p.state==='flee'){p.act=null;p.idleT=0;p.timer-=dt;const dx=P.x-p.threat.x,dz=P.z-p.threat.z,d=Math.hypot(dx,dz)||1;moveTo(p,P.x+dx/d*3,P.z+dz/d*3,4.6);if(p.timer<=0){p.state='walk';placeLater(p);}break;}
@@ -2893,7 +2896,7 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
   else if(!holdC){if(player.chT){player.chT=0;hideProg();}player.chDone=false;}
   const bx0=ppos.x,bz0=ppos.z;
   if(l){vx/=l;vz/=l;ppos.x+=vx*sp*dt;ppos.z+=vz*sp*dt;}
-  const firing=mouseDown||tbtn.fire;const aiming=firing||rmb||tbtn.aim||player.aimT>now;player.aiming=aiming;
+  const firing=mouseDown||tbtn.fire;const aiming=firing||rmb||tbtn.aim||player.aimT>now;player.aiming=aiming;if(aiming&&player.cur!=='fists'&&now>(player.downScan||0)){player.downScan=now+0.2;aimDown();}
   if(aiming)player.g.rotation.y+=wrapA(player.yaw-player.g.rotation.y)*Math.min(1,dt*15);else if(l)player.g.rotation.y+=wrapA(Math.atan2(vx,vz)-player.g.rotation.y)*Math.min(1,dt*10);
   const gy=player.inside?0:Math.max(surfY(ppos.x,ppos.z),curbY(ppos.x,ppos.z));if(ppos.y<gy-0.5)ppos.y=gy;if(ADM.fly){player.vy=0;const up=(keys.Space||tbtn.jump?1:0)-(keys.KeyZ||keys.ControlLeft?1:0);ppos.y=Math.min(160,Math.max(gy,ppos.y+up*10*dt-(l&&f>0?Math.sin(player.pitch-0.18)*sp*f*dt:0)));}
   else{if((keys.Space||tbtn.jump)&&ppos.y<=gy+0.001)player.vy=ADM.sj?17:6;player.vy-=18*(ADM.moon?0.3:1)*dt;ppos.y=Math.max(gy,ppos.y+player.vy*dt);}if(ppos.y===gy)player.vy=Math.max(0,player.vy);
