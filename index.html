@@ -1827,7 +1827,7 @@ function updNades(){for(let i=NADES.length-1;i>=0;i--){const n=NADES[i],P=n.m.po
   if(n.by===false&&n.t%0.3<dt)n.m.visible=!n.m.visible;if(n.t>(n.fuse||1.7)){scene.remove(n.m);NADES.splice(i,1);explode(P.x,P.y,P.z,n.by===false?5.5:7,n.by!==false);}}
   for(const p of people){const S=p.shove;if(!S)continue;S.t-=dt;p.g.position.x+=S.vx*dt;p.g.position.z+=S.vz*dt;S.vx*=0.9;S.vz*=0.9;pushOut(p.g.position,0.4);if(S.t<=0)p.shove=null;}}
 let raid=null,raidT=150;
-function updRaid(){if(!raid){if(save.story<5||mission||player.inside||cut.active||busyRespawn||ADM.noCops||now<raidT||RB)return;
+function updRaid(){if(!raid){if(!OW()||mission||player.inside||cut.active||busyRespawn||ADM.noCops||now<raidT||RB)return;
     const pts=[];for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const x=R(i),z=R(j),d=Math.hypot(x-WP.x,z-WP.z);if(d>60&&d<110)pts.push([x,z]);}if(!pts.length){raidT=now+20;return;}
     const [x,z]=pick(pts);const c=addCar('sedan',null,x,z,Math.atan2(WP.x-x,WP.z-z),'chaser');c.y=null;pushOut(c.g.position,1.2);c.g.traverse(o=>{if(o.material&&o.material.type==='MeshPhongMaterial'&&o.material!==glassM&&o.material!==chromeM)o.material=PMat('#16161d');});c.want=23;c.driver=true;c.raid=true;
     raid={c,t:now,crew:[],out:false};toast('Вороны мстят! Чёрная машина банды едет за тобой!');beep(220,.4,'sawtooth',.05);return;}
@@ -2080,22 +2080,22 @@ let panelOpen=false,mapOpen=false;
 function nearDoor(){if(player.inside)return null;for(const s of SPEC)if(d2(ppos,s.door)<2.8)return s;return null;}
 function promptText(){const t=promptText0();return isTouch?t.replace(/^F —/,'ДЕЙСТВИЕ:').replace(/^E —/,'МАШИНА:').replace('(1–4)','(кнопка ОРУЖИЕ)'):t;}
 function promptText0(){if(player.car||cut.active||busyRespawn||busyDoor||player.anim)return '';
-  if(player.inside){const I=INT[player.inside];if(I.rob&&save.story>=5&&!RB){if(!I.alarmOff&&d2(ppos,I.alarm)<1.8)return 'Держи F — отключить сигнализацию';if(d2(ppos,I.safe)<1.9)return 'Держи F — взломать сейф';if(I.spot&&d2(ppos,I.spot)<3)return player.cur==='fists'?'Возьми оружие (1–4), чтобы ограбить кассу':'Наведи оружие на кассира, чтобы ограбить';return '';}if(RB&&!RB.done)return '';if(I.spot&&d2(ppos,I.spot)<2.2)return spotLabel(player.inside);return '';}
+  if(player.inside){const I=INT[player.inside];if(I.rob&&OW()&&!RB){if(!I.alarmOff&&d2(ppos,I.alarm)<1.8)return 'Держи F — отключить сигнализацию';if(d2(ppos,I.safe)<1.9)return 'Держи F — взломать сейф';if(I.spot&&d2(ppos,I.spot)<3)return player.cur==='fists'?'Возьми оружие (1–4), чтобы ограбить кассу':'Наведи оружие на кассира, чтобы ограбить';return '';}if(RB&&!RB.done)return '';if(I.spot&&d2(ppos,I.spot)<2.2)return spotLabel(player.inside);return '';}
   const smn=nearSide();if(smn)return 'F — начать миссию «'+smn.name+'»';
   const s=nearDoor();
   if(s){if(s.id==='police')return 'Полиция: туда лучше не заходить';if(s.yard)return '';if(INT[s.id])return '';return 'F — войти: '+s.name;}
   for(const p of people)if(p.kind==='friend'&&d2(p.g.position,ppos)<3)return 'F — поговорить';
   let c=null;for(const k of cars)if(nearCar(k,ppos,2.6)){c=k;break;}if(c)return 'E — сесть: '+carDesc(c);return '';}
-function spotLabel(id){if(INT[id]&&INT[id].rob&&save.story>=5)return '';if(SP[id].store){if(mission&&mission.robSpot)return '';return save.story>=5?(player.cur==='fists'?'Возьми оружие (1–4), чтобы ограбить кассу':'F — ограбить кассу'):'Кассир: «Здравствуйте! Хорошего дня!»';}
-  return {home:'F — кровать: сохраниться и поспать',pizza:save.story>=5?(mission&&mission.pizza?'F — закончить смену':'F — работа курьером'):'Пепе: «Работай хорошо, Макс!»',guns:'F — купить оружие',clothes:'F — выбрать одежду',bar:save.story>=5?'F — взять заказ у бармена':'Бармен: «Заходи позже»',hosp:'F — вылечиться ($100)'}[id]||'';}
+function spotLabel(id){if(INT[id]&&INT[id].rob&&OW())return '';if(SP[id].store){if(mission&&mission.robSpot)return '';return OW()?(player.cur==='fists'?'Возьми оружие (1–4), чтобы ограбить кассу':'F — ограбить кассу'):'Кассир: «Здравствуйте! Хорошего дня!»';}
+  return {home:'F — кровать: сохраниться и поспать',pizza:OW()?(mission&&mission.pizza?'F — закончить смену':'F — работа курьером'):'Пепе: «Работай хорошо, Макс!»',guns:'F — купить оружие',clothes:'F — выбрать одежду',bar:OW()?'F — взять заказ у бармена':'Бармен: «Заходи позже»',hosp:'F — вылечиться ($100)'}[id]||'';}
 function interact(){if(player.car||busyRespawn||busyDoor||player.anim)return;
   if(player.inside){const id=player.inside,I=INT[id];if(!I.spot||d2(ppos,I.spot)>2.2)return;
-    if(I.rob&&save.story>=5){if(RB&&RB.id===id&&!RB.bag&&!RB.faint){RB.hurry=now+2.5;bark('max',pick(['Быстрее!','Давай-давай, шевелись!','Я жду!']));}else if(!RB&&player.cur==='fists')toast('Без оружия кассир не испугается');return;}
+    if(I.rob&&OW()){if(RB&&RB.id===id&&!RB.bag&&!RB.faint){RB.hurry=now+2.5;bark('max',pick(['Быстрее!','Давай-давай, шевелись!','Я жду!']));}else if(!RB&&player.cur==='fists')toast('Без оружия кассир не испугается');return;}
     if(SP[id].store)return;
     switch(id){case 'home':openHome();break;case 'guns':openGuns();break;case 'clothes':openClothes();break;
      case 'hosp':if(player.hp>=100)toast('Ты и так здоров!');else if(player.money<100)toast('Нужно $100');else{give(-100);player.hp=100;sfx.ok();toast('Доктор тебя подлечил');}break;
-     case 'pizza':if(save.story<5)break;if(mission&&mission.pizza){mission.stop=true;failMission('');}else if(mission)toast('Сначала закончи текущее дело');else startMission('Смена курьера',pizzaJob);break;
-     case 'bar':if(save.story<5)break;if(mission)toast('Сначала закончи текущее дело');else startMission('Заказ',contract);break;}return;}
+     case 'pizza':if(!OW())break;if(mission&&mission.pizza){mission.stop=true;failMission('');}else if(mission)toast('Сначала закончи текущее дело');else startMission('Смена курьера',pizzaJob);break;
+     case 'bar':if(!OW())break;if(mission)toast('Сначала закончи текущее дело');else startMission('Заказ',contract);break;}return;}
   const smn=nearSide();if(smn){startSide(smn);return;}
   const s=nearDoor();
   if(!s){const f=people.find(p=>p.kind==='friend'&&d2(p.g.position,ppos)<3);if(f)bark(f.who,pick(f.lines));return;}
@@ -2216,7 +2216,7 @@ function openHome(){openPanel('Дом Макса','Здесь можно сох�
 
 // ---------- SAVE ----------
 const SKEY='goryachaya-dostavka-save-v1';
-function saveGame(silent){const d={v:1,story:save.story,side:save.side||{},stats:save.stats,money:player.money,hp:player.hp,armor:player.armor,weapons:player.weapons,ammo:player.ammo,cur:player.cur,outfit:player.outfit,owned:player.owned,t:Date.now()};
+function saveGame(silent){const d={v:1,story:save.story,free:!!save.free,side:save.side||{},stats:save.stats,money:player.money,hp:player.hp,armor:player.armor,weapons:player.weapons,ammo:player.ammo,cur:player.cur,outfit:player.outfit,owned:player.owned,t:Date.now()};
   try{localStorage.setItem(SKEY,JSON.stringify(d));if(!silent)toast('Игра сохранена!');else toast('Автосохранение');}catch(e){toast('Браузер не дал сохранить игру');}}
 function loadData(){try{const d=JSON.parse(localStorage.getItem(SKEY));return d&&d.v===1?d:null;}catch(e){return null;}}
 
@@ -2455,13 +2455,15 @@ const STORY=[
   fade(0);removeAllies();give(2000);
 }},
 ];
+const OW=()=>save.story>=5||!!save.free;
+async function storyOne(){if(mission||save.story>=STORY.length)return;const s=STORY[save.story];big(s.name,`Миссия ${save.story+1} из ${STORY.length}`,2.5);const ok=await startMission(s.name,s.run);if(ok){sfx.ok();radioNews('story'+save.story);save.story++;big('Миссия пройдена!','',2.5);saveGame(true);}}
 async function storyLoop(){while(save.story<STORY.length){const s=STORY[save.story];big(s.name,`Миссия ${save.story+1} из ${STORY.length}`,2.5);
   const ok=await startMission(s.name,s.run);
   if(ok){sfx.ok();radioNews('story'+save.story);save.story++;big('Миссия пройдена!',save.story<STORY.length?'':'',2.5);saveGame(true);if(save.story>=STORY.length)openWorld(true);await sleep(2.5);}
   else{await until(()=>!busyRespawn);await sleep(3);}}}
 function spawnFriends(){const pk={x:bc(0),z:bc(3)};const lines=['Как дела, Макс? В парке всё спокойно.','Заходи почаще! Рыжий бы этому радовался.','Говорят, в баре «Кактус» есть работа.','В «Модном Еноте» новая одежда. Полиция тебя не узнает!'];
   [['bingo',-1.2],['den',1.2]].forEach(([w,o])=>{if(people.find(p=>p.kind==='friend'&&p.who===w))return;const f=addPerson('friend',NPC[w],pk.x+o,pk.z-2);f.who=w;f.lines=lines;f.keep=true;});}
-function openWorld(first){spawnFriends();if(first){big('Открытый мир!','Пальмоград теперь твой',4);setTimeout(()=>{toast('На карте появились буквы — это 5 новых миссий! Подойди к букве и нажми F');},2500);
+function openWorld(first){if(save.story>=5)spawnFriends();if(first){big('Открытый мир!','Пальмоград теперь твой',4);setTimeout(()=>{toast('На карте появились буквы — это 5 новых миссий! Подойди к букве и нажми F');},2500);
   const H2=doorOf('home');if(!cars.some(c=>c.home)){const c=addCar('sedan',1,H2.x+6,H2.z+9.5,Math.PI/2,'parked');c.home=true;toast('У дома тебя ждёт твоя машина');}}}
 
 
@@ -2610,7 +2612,7 @@ const SIDE=[
 function sidePos(){SIDE[0].pos=new V3(bc(0)+7,0,bc(3)+6);const d=doorOf('pizza');SIDE[1].pos=new V3(d.x+6,0,d.z+2.5);SIDE[2].pos=new V3(bc(5)+24.5,0,bc(1)+5);SIDE[3].pos=new V3(bc(1)+5,0,bc(6)+24.5);SIDE[4].pos=new V3(bc(0)-24.5,0,bc(4)+3);
   for(const sm of SIDE){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(1.3,1.8,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff7b00',transparent:true,opacity:0.85,depthWrite:false}));ring.position.y=0.08;g.add(ring);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex(sm.L,'#ff7b00','#fff'),depthTest:true}));sp.scale.set(1.4,1.4,1.4);sp.position.y=2.6;g.add(sp);g.userData.sp=sp;g.position.copy(sm.pos);g.visible=false;scene.add(g);sm.g=g;}}
-function sideAvail(){if(!save||save.story<STORY.length)return [];const sd=save.side||{};const base=SIDE.filter(x=>!x.final);return SIDE.filter(x=>!sd[x.id]&&(!x.final||base.every(y=>sd[y.id])));}
+function sideAvail(){if(!save||save.story<STORY.length&&!save.free)return [];const sd=save.side||{};const base=SIDE.filter(x=>!x.final);return SIDE.filter(x=>!sd[x.id]&&(!x.final||base.every(y=>sd[y.id])));}
 function nearSide(){if(mission||player.inside||player.car)return null;return sideAvail().find(x=>d2(x.pos,ppos)<2.6)||null;}
 function updSideMarkers(){const av=sideAvail();for(const sm of SIDE){if(!sm.g)continue;const on=av.includes(sm)&&!mission&&!player.inside&&!cut.active;sm.g.visible=on;if(on)sm.g.userData.sp.position.y=2.6+Math.sin(now*3)*0.25;}}
 function startSide(sm){big(sm.name,'Новая миссия',2.5);startMission(sm.name,async m=>{m.side=true;await sm.run(m,sm);}).then(ok=>{if(ok){save.side=save.side||{};save.side[sm.id]=1;radioNews(sm.id);sfx.ok();if(!sm.final)big('Миссия пройдена!',sideAvail().some(x=>x.final)?'Открыта последняя миссия «Т» — Тайник Жабы!':'',3.5);saveGame(true);}});}
@@ -2641,7 +2643,7 @@ function updRob(){const id=player.inside,I=id&&INT[id];
   // police head start countdown after leaving with the money
   if(RB&&RB.done){const left=RB.headT-now;if(!RB.called){if(left>0)robTell(`Фора: ${Math.ceil(left)} сек до звонка в полицию`,left/RB.headMax);else{RB.called=true;const S=SP[RB.id];const Iq=INT[RB.id];if(Iq.clerk){Iq.clerk.calling=true;setTimeout(()=>{Iq.clerk.calling=false;},6000);}bark('cashier','Алло, полиция! Меня ограбили!');
       if(!RB.alarmed){report(2,S.door.clone(),crimeCar(S.door),++crimeSeq);if(RB.camBroken&&!RB.selfie){W.outfit=-1;toast('Камера разбита: полиция не знает, как ты выглядишь!');}}robHud().classList.add('hide');RB=null;}}return;}
-  if(!I||!I.rob||save.story<5||(mission&&!RB)||cut.active){if(RB&&!RB.done){robHud().classList.add('hide');if(INT[RB.id].clerk)INT[RB.id].clerk.scared=false;if(!RB.bagTaken){if(RB.bagM)scene.remove(RB.bagM);RB=null;}}else if(!RB)robHud().classList.add('hide');
+  if(!I||!I.rob||!OW()||(mission&&!RB)||cut.active){if(RB&&!RB.done){robHud().classList.add('hide');if(INT[RB.id].clerk)INT[RB.id].clerk.scared=false;if(!RB.bagTaken){if(RB.bagM)scene.remove(RB.bagM);RB=null;}}else if(!RB)robHud().classList.add('hide');
     if(RB&&!RB.done&&!I){} return;}
   const S=SP[id];
   // disable alarm (hold F)
@@ -2775,7 +2777,7 @@ function drawMap(ctx,size,cx,cz,scale,full){ctx.save();ctx.clearRect(0,0,size,si
   ctx.font=`${12/scale}px "Russo One",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   const isz=(full?11:9)/scale;for(const s2 of SPEC)mapIcon(ctx,s2.id,s2.door.x+600,s2.door.z+600,isz,s2.blip);
   for(const sm of sideAvail())mapLetter(ctx,sm.L,sm.pos.x+600,sm.pos.z+600,isz*1.1);
-  if(save.story<5){dot(bc(0),bc(3),'#38b000',5);}
+  if(!OW()&&!save.free){dot(bc(0),bc(3),'#38b000',5);}
   if(W.level&&W.state==='search'){const zr=zoneR();ctx.fillStyle=`rgba(58,134,255,${0.16+0.08*Math.sin(now*4)})`;ctx.beginPath();ctx.arc(W.last.x+600,W.last.z+600,zr,0,7);ctx.fill();ctx.strokeStyle='#3a86ff';ctx.lineWidth=3/scale;ctx.stroke();}
   for(const rb of roadblocks)dot(rb.x,rb.z,(now*4|0)%2?'#e63946':'#3a86ff',5);if(heli)dot(heli.g.position.x,heli.g.position.z,'#fff',5);
   if(gpsPts){ctx.strokeStyle='#16161d';ctx.lineWidth=7/scale;ctx.lineJoin='round';ctx.beginPath();gpsPts.forEach((q,i)=>i?ctx.lineTo(q.x+600,q.z+600):ctx.moveTo(q.x+600,q.z+600));ctx.stroke();ctx.strokeStyle='#2de2ff';ctx.lineWidth=4/scale;ctx.stroke();}
@@ -2967,7 +2969,7 @@ function loop(t){requestAnimationFrame(loop);dt=Math.min((t-last)/1000,0.05)*(AD
   try{updKit();if(state==='menu')menuCam();else if(state==='play'&&!paused&&!panelOpen&&!mapOpen)update();else engineMute();renderer.render(scene,camera);}catch(e){console.error(e);}}
 
 // ---------- MENUS ----------
-function pause(on){paused=on;$('pause').classList.toggle('hide',!on);if(on){exitLock();$('pinfo').textContent=`Сюжет: ${Math.min(save.story,STORY.length)} из ${STORY.length} миссий · Новые миссии: ${Object.keys(save.side||{}).length} из ${SIDE.length} · Доставлено пицц: ${save.stats.deliv} · Ограблений: ${save.stats.rob} · Заказов: ${save.stats.contracts}`;$('bSave').disabled=!!mission;$('bSave').textContent=mission?'Сохранить (не во время задания)':'Сохранить игру';}}
+function pause(on){paused=on;$('pause').classList.toggle('hide',!on);if(on){{const sb=$('bStory');if(sb){const show=save.free&&save.story<STORY.length;sb.classList.toggle('hide',!show);sb.disabled=!!mission;if(show)sb.textContent=`Сюжет: миссия ${save.story+1} из ${STORY.length}`;}}exitLock();$('pinfo').textContent=`Сюжет: ${Math.min(save.story,STORY.length)} из ${STORY.length} миссий · Новые миссии: ${Object.keys(save.side||{}).length} из ${SIDE.length} · Доставлено пицц: ${save.stats.deliv} · Ограблений: ${save.stats.rob} · Заказов: ${save.stats.contracts}`;$('bSave').disabled=!!mission;$('bSave').textContent=mission?'Сохранить (не во время задания)':'Сохранить игру';}}
 $('bRes').onclick=()=>pause(false);
 $('bSave').onclick=()=>{saveGame();};
 $('bVoice').onclick=()=>{voiceOn=!voiceOn;$('bVoice').textContent='Голоса: '+(voiceOn?'вкл':'выкл');stopVo();try{speechSynthesis.cancel();}catch(e){}};
@@ -2977,15 +2979,18 @@ $('bMenu').onclick=()=>location.reload();
 function resetWorld(){player.inside=null;for(const p of [...people])if(p.kind!=='ped'&&p.kind!=='clerk')removePerson(p);for(const id in INT){if(INT[id].clerk)INT[id].clerk.scared=false;}for(const c of [...cars])if(c.ai!=='traffic'||c.type==='police')removeCar(c);allies=[];clearWanted();}
 function startGame(d){setTimeout(admShow,50);audio();loadVoices();ambStart();preloadNpc();engineStop();document.body.classList.add('playing');
   if(isTouch){try{const el=document.documentElement;const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}$('menu').classList.add('hide');$('help').classList.add('hide');['hud','right'].forEach(i=>$(i).classList.remove('hide'));resetWorld();
-  if(d){save.story=d.story;save.side=d.side||{};save.stats=d.stats||save.stats;Object.assign(player,{money:d.money,hp:Math.max(30,d.hp||100),armor:d.armor||0,weapons:d.weapons||{fists:1},ammo:Object.assign({pistol:0,smg:0,shotgun:0},d.ammo),cur:d.cur||'fists',owned:d.owned||[0]});setOutfit(d.outfit||0);
-    const h=doorOf('home');player.inside='home';ppos.set(INT.home.o.x-4,0,INT.home.o.z-2);player.yaw=Math.PI;if(save.story>=2&&save.story<5)ensureAllies();if(save.story>=5)openWorld(false);
+  if(d&&d!=='free'){save.story=d.story;save.free=!!d.free;save.side=d.side||{};save.stats=d.stats||save.stats;Object.assign(player,{money:d.money,hp:Math.max(30,d.hp||100),armor:d.armor||0,weapons:d.weapons||{fists:1},ammo:Object.assign({pistol:0,smg:0,shotgun:0},d.ammo),cur:d.cur||'fists',owned:d.owned||[0]});setOutfit(d.outfit||0);
+    const h=doorOf('home');player.inside='home';ppos.set(INT.home.o.x-4,0,INT.home.o.z-2);player.yaw=Math.PI;if(save.story>=2&&!OW()&&!save.free)ensureAllies();if(OW())openWorld(false);
     const hc=addCar('sedan',1,h.x+6,h.z+9.5,Math.PI/2,'parked');hc.home=true;}
   else{save={story:0,side:{},stats:{deliv:0,rob:0,contracts:0}};Object.assign(player,{money:50,hp:100,armor:0,weapons:{fists:1},ammo:{pistol:0,smg:0,shotgun:0},cur:'fists',owned:[0]});setOutfit(0);player.inside='pizza';ppos.set(INT.pizza.o.x+0.6,0,INT.pizza.o.z-1.6);player.yaw=Math.PI;}
   player.g.visible=true;player.car=null;camera.position.set(ppos.x,8,ppos.z-10);state='play';
-  if(save.story<STORY.length)storyLoop();
+  if(d==='free'){save.free=true;player.money=1500;player.weapons.pistol=1;player.ammo.pistol=60;player.inside='home';ppos.set(INT.home.o.x-4,0,INT.home.o.z-2);openWorld(true);saveGame(true);}
+  if(save.story<STORY.length&&!save.free)storyLoop();
   if(!d)setTimeout(()=>toast(isTouch?'Левый палец — ходить, правый — крутить камеру':'Кликни по игре, чтобы управлять камерой мышкой'),600);}
 $('bNew').onclick=()=>{if(loadData()&&!$('bNew').dataset.sure){$('bNew').dataset.sure=1;$('bNew').textContent='Точно? Старое сохранение сотрётся';return;}startGame(null);};
 $('bCont').onclick=()=>{const d=loadData();if(d)startGame(d);};
+{const b=document.createElement('button');b.className='btn';b.id='bFree';b.textContent='Открытый мир сразу';b.style.background='#4cc9f0';b.title='Без обучения. Сюжет можно пройти потом из паузы';$('bNew').after(b);b.onclick=()=>{if(loadData()&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно? Старое сохранение сотрётся';return;}startGame('free');};
+ const s2=document.createElement('button');s2.className='btn alt';s2.id='bStory';$('bRes').after(s2);s2.onclick=()=>{pause(false);storyOne();};}
 
 // ---------- BOOT ----------
 const TIPS=['Совет: держи Пробел в машине, чтобы войти в занос','Совет: переоденься (держи C 5 секунд), чтобы полиция тебя не узнала','Совет: трамплины отмечены на карте оранжевыми треугольниками','Совет: R — перезарядка оружия','Совет: машина сносит фонари, лавочки и гидранты!','Совет: за прыжки с трамплинов дают деньги','Совет: в кровати дома игра сохраняется'];
