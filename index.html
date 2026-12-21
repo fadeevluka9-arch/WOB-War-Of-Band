@@ -1344,7 +1344,7 @@ function dentCar(c,wx,wz,depth){const g=c.g;g.updateMatrixWorld();const inv=new 
     const pa=m.geometry.attributes.position;let ch=false;const R=1.15;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);const d=v.distanceTo(lp);if(d>R)continue;const k=(1-d/R);const dir=new V3(cen.x-lp.x,0,cen.z-lp.z);const dl=dir.length()||1;
       const amt=depth*k*k;v.x+=dir.x/dl*amt;v.z+=dir.z/dl*amt;v.y-=amt*0.25;pa.setXYZ(i,v.x,v.y,v.z);ch=true;}
     if(ch){pa.needsUpdate=true;m.geometry.computeVertexNormals();}});}
-function carImpact(c,imp,wx,wz){if(ADM.carGod&&c===player.car)return;if(!c||c.burnt||c.noDmg||imp<5)return;const old=c.dmg||0;const add=(imp-5)*(c.T.big?0.9:1.6);c.dmg=Math.min((mission||c.story)?79:100,old+add);
+function carImpact(c,imp,wx,wz){if(ADM.carGod&&c===player.car)return;if(!c||c.burnt||c.noDmg||imp<5)return;const mine=c===player.car||c===player.lastCar;if(mine&&imp<9)return;const old=c.dmg||0;const add=(imp-(mine?9:5))*(c.T.big?0.9:1.6)*(mine?0.4:1);c.dmg=Math.min((mission||c.story)?79:100,old+add);
   const P=c.g.position;const h=c.heading;const lx=(wx-P.x)*Math.cos(h)-(wz-P.z)*Math.sin(h),lz=(wx-P.x)*Math.sin(h)+(wz-P.z)*Math.cos(h);
   dentCar(c,wx,wz,Math.min(0.32,imp*0.014));if(imp>9)sparks(wx,P.y+0.6,wz,Math.min(10,imp|0));
   const u=c.g.userData;const front=lz>0.6,back=lz<-0.6;
