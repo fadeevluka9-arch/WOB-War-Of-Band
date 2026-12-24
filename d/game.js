@@ -23,7 +23,12 @@ function bumpH(x,z){let y=0;for(const b of KOCHKI){const dx=x-b.x,dz=z-b.z;if(Ma
 function groundY(x,z){if(x>329&&x<479){const pq=pierH(x,z);if(pq)return pq;}if(x>1500||(x>-284&&Math.abs(z)<284))return 0;const S=4,gx=Math.floor(x/S)*S,gz=Math.floor(z/S)*S,fx=(x-gx)/S,fz=(z-gz)/S;const a=gH0(gx,gz),b=gH0(gx+S,gz),c=gH0(gx,gz+S),d=gH0(gx+S,gz+S);
   if(fx+fz<=1)return a+(b-a)*fx+(c-a)*fz;return d+(c-d)*(1-fx)+(b-d)*(1-fz);}
 const offCity=P=>P.x<1500&&(P.x<-288||Math.abs(P.z)>288);
-function curbY(x,z){if(x>329&&x<479){const pq=pierH(x,z);if(pq)return pq;}if(window.INTB)for(const k in INTB){const o=INTB[k].o;if(o&&Math.abs(x-o.x)<10.9&&z-o.z<7.9&&z-o.z>-15.8)return .29;}if(x>1500||Math.abs(x)>H||Math.abs(z)>H)return 0;const i=Math.floor((x+H)/CELL),j=Math.floor((z+H)/CELL);if(i>=0&&j>=0&&i<N&&j<N&&Math.abs(x-bc(i))<27&&Math.abs(z-bc(j))<27)return .245;for(const p of PLAZA){if(p.vert?(Math.abs(x-p.x)<8.1&&Math.abs(z-p.z)<(CELL-16)/2+.2):(Math.abs(z-p.z)<8.1&&Math.abs(x-p.x)<(CELL-16)/2+.2))return .255;}return 0;}
+function blockY(i,j,dx,dz){if(Math.abs(dx)>23||Math.abs(dz)>23)return .245;if(isPark(i,j))return .35;const s=specAt(i,j);if(!s)return .245;if(s.yard)return dz>-4?.35:.245;return IDEF[s.id]?.27:.245;}
+// высота дороги для колёс: на бордюр машина заезжает плавно, а не проваливается в тротуар
+function driveY(x,z){const g=surfY(x,z);if(x>1500||Math.abs(x)>H+1||Math.abs(z)>H+1)return g;const c=curbY(x,z);if(c)return Math.max(g,c);let d=9;const i=Math.floor((x+H)/CELL),j=Math.floor((z+H)/CELL);
+  if(i>=0&&j>=0&&i<N&&j<N)d=Math.max(Math.abs(x-bc(i))-27,Math.abs(z-bc(j))-27);const L=(CELL-16)/2+.2;for(const p of PLAZA){const u=Math.abs(x-p.x),v=Math.abs(z-p.z);d=Math.min(d,p.vert?Math.max(u-8.1,v-L):Math.max(v-8.1,u-L));}
+  return d<.55?Math.max(g,.245*(1-Math.max(0,d)/.55)):g;}
+function curbY(x,z){if(x>329&&x<479){const pq=pierH(x,z);if(pq)return pq;}if(window.INTB)for(const k in INTB){const o=INTB[k].o;if(o&&Math.abs(x-o.x)<10.9&&z-o.z<7.9&&z-o.z>-15.8)return .29;}if(x>1500||Math.abs(x)>H||Math.abs(z)>H)return 0;const i=Math.floor((x+H)/CELL),j=Math.floor((z+H)/CELL);if(i>=0&&j>=0&&i<N&&j<N&&Math.abs(x-bc(i))<27&&Math.abs(z-bc(j))<27)return blockY(i,j,x-bc(i),z-bc(j));for(const p of PLAZA){if(p.vert?(Math.abs(x-p.x)<8.1&&Math.abs(z-p.z)<(CELL-16)/2+.2):(Math.abs(z-p.z)<8.1&&Math.abs(x-p.x)<(CELL-16)/2+.2))return .255;}return 0;}
 const FROADS=[[[-283,0],[-420,0],[-480,-120],[-470,-380],[-300,-440],[-140,-440],[-140,-283]],[[-283,140],[-400,200],[-430,380],[-200,450],[0,440],[0,283]]];
 const KOCHKI=[];for(const L of FROADS){let acc=0;for(let i=0;i<L.length-1;i++){const [ax,az]=L[i],[bx,bz]=L[i+1];const len=Math.hypot(bx-ax,bz-az);
   for(let t=30-acc;t<len-10;t+=48){const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len;if(hillAmt(x,z)>0.6)KOCHKI.push({x,z,dx:(bx-ax)/len,dz:(bz-az)/len,h:KOCHKI.length%3===1?1.4:0.95});}acc=(acc+len)%48;}}
@@ -1187,7 +1192,7 @@ const ANM=(()=>{const D=window.BLANM;if(!D||!PPL)return null;
   if(w){u.root.position.addScaledVector(S.p,w);u.torso.position.addScaledVector(S.tp,w);}S.lp.copy(u.root.position);S.lt.copy(u.torso.position);S.nw=1;}
  // самая низкая точка стоп стоит на земле
  function lift(u){let lo=9;for(const s of 'LR'){const L=u['leg'+s],F=u.B['foot'+s],ha=u.hipY-u.l1-u.l2;v1.copy(L.position);v2.set(0,-u.l1,0).applyQuaternion(L.quaternion);v1.add(v2);qa.copy(L.quaternion).multiply(u['knee'+s].quaternion);v2.set(0,-u.l2,0).applyQuaternion(qa);v1.add(v2);qa.multiply(F.quaternion);
-   for(const z of [.15,-.06]){v3.set(0,-ha,z).applyQuaternion(qa).add(v1).applyQuaternion(u.root.quaternion);if(v3.y<lo)lo=v3.y;}}return -(lo+u.root.position.y)+(u.air||0);}
+   for(const [z,up] of [[.15,0],[-.06,0],[.215,.015]]){v3.set(0,-ha+up,z).applyQuaternion(qa).add(v1).applyQuaternion(u.root.quaternion);if(v3.y<lo)lo=v3.y;}}return -(lo+u.root.position.y)+(u.air||0);}
  return {C,human,guard,reset,crouch,hit,smooth,lift,pivots,rx,reach,phone,gunRest,put};})();
 function poseJump(g,vy){const u=g.userData,k=vy>0?1:.6;if(!ANM||!u.mo)return;u.key=vy>0?'j1':'j2';u.inT=.2;const Q=(o,x,z)=>o.rotation.set(x,0,z||0);Q(u.legL,-1.0*k);Q(u.kneeL,1.45*k);Q(u.legR,vy>0?.35:-.25);Q(u.kneeR,vy>0?.75:.55);Q(u.B.footL,.35);Q(u.B.footR,.5);u.air=0;u.hof.set(0,0,0);
  if(!player.aiming){Q(u.armL,vy>0?.35:-.3,-.55);Q(u.armR,vy>0?-1.0:-.4,.6);Q(u.elbL,-.9);Q(u.elbR,-1.0);if(u.gun.visible)ANM.gunRest(u);}ANM.pivots(u);u.jmp=1;}
@@ -1634,15 +1639,18 @@ function slope(c){const P=c.g.position;if(!offCity(P)&&!nearRamp(P))return {y:0,
 // ---- вес машины: кузов на 4 пружинах, гравитация, наклоны ----
 const SUS_K=17,SUS_C=3.2,SUS_R=0.45,SUS_EQ=9.8/(4*SUS_K),SUS_RIDE=SUS_R-SUS_EQ;
 function carBody(c,dt,vf,isP){const P=c.g.position,T=c.T;c.bT=now;
-  if(!c.wpts){const ws=c.g.userData.wheels;c.wpts=ws.map(w=>({w,x:c.T.bike?0:w.position.x,z:w.position.z,y0:w.position.y,comp:SUS_EQ}));
+  if(!c.wpts){const ws=c.g.userData.wheels||[];c.wpts=ws.map(w=>({w,x:c.T.bike?0:w.position.x,z:w.position.z,y0:w.position.y,comp:SUS_EQ}));
+    // у цельной модели (скутер) отдельных колёс нет: опоры ставим сами
+    if(!c.wpts.length)c.wpts=(T.bike?[[0,.62],[0,-.62]]:[[-.8,1.3],[.8,1.3],[-.8,-1.3],[.8,-1.3]]).map(([x,z])=>({w:null,x,z,y0:0,comp:SUS_EQ}));
     let a=0,b=0;for(const q of c.wpts){a+=q.z*q.z;b+=q.x*q.x;}c.Ip=1.1*a/c.wpts.length+0.35;c.Ir=1.1*b/Math.max(1,c.wpts.length)+0.2;c.kw=4*SUS_K/c.wpts.length;c.cw=4*SUS_C/c.wpts.length;}
-  const gc=surfY(P.x,P.z);
+  const gc=driveY(P.x,P.z);
   if(c.y==null||Math.abs(c.y-gc)>40){c.y=gc+SUS_RIDE;c.vy=0;c.p=0;c.r=0;c.wpv=0;c.wr=0;c.air=0;c.tipT=0;}
   const h=c.heading,fx=Math.sin(h),fz=Math.cos(h),sx=fz,sz=-fx;
   const acc=c.lvf==null?0:clamp((vf-c.lvf)/Math.max(dt,1e-3),-30,30);c.lvf=vf;
+  for(const q of c.wpts)q.g=driveY(P.x+sx*q.x+fx*q.z,P.z+sz*q.x+fz*q.z);
   const n=4,sdt=dt/n;let touched=0,hitV=0;
   for(let it=0;it<n;it++){let ay=-9.8*(ADM.moon?0.3:1)+(isP&&ADM.carFly&&(keys.Space||tbtn.jump||tbtn.trick||tbtn.gas&&c.air>0.3)?(ADM.moon?6:21):0),ap=0,ar=0,cnt=0;const sp=Math.sin(c.p),sr=Math.sin(c.r),cp=Math.cos(c.p),cr=Math.cos(c.r);
-    for(const q of c.wpts){const wx=P.x+sx*q.x+fx*q.z,wz=P.z+sz*q.x+fz*q.z;const g=surfY(wx,wz);
+    for(const q of c.wpts){const g=q.g;
       const ay2=c.y+q.z*sp+q.x*sr;const comp=g+SUS_R-ay2;q.comp=comp;if(comp<=0)continue;cnt++;
       const vel=c.vy+q.z*cp*c.wpv+q.x*cr*c.wr;if(-vel>hitV)hitV=-vel;
       let F=c.kw*Math.min(comp,SUS_R)-c.cw*vel;if(comp>SUS_R)F+=c.kw*14*(comp-SUS_R)-c.cw*3*vel;F=Math.max(0,F);
@@ -1666,7 +1674,7 @@ function carBody(c,dt,vf,isP){const P=c.g.position,T=c.T;c.bT=now;
       if(hitV>17)carImpact(c,(hitV-12)*1.2,P.x,P.z);}
     c.air=0;}
   // колёса ходят вверх-вниз на пружинах
-  for(const q of c.wpts){const off=clamp(q.comp-SUS_EQ,-0.3,0.3);q.w.position.y=q.y0+off;}
+  for(const q of c.wpts){const off=clamp(q.comp-SUS_EQ,-0.3,0.3);if(q.w)q.w.position.y=q.y0+off;}
   if(c.g.userData.blob){const b=c.g.userData.blob;b.visible=c.y<gc+SUS_RIDE+1.2;b.position.y=.03+(gc-(c.y-SUS_RIDE));}c.g.rotation.x=-(c.wl||0)-c.p;c.g.rotation.z=(c.sRoll||0)+c.r;c.g.position.y=c.y-SUS_RIDE+T.rear*Math.sin(c.wl||0);}
 function playerDrive(c,thr,steer,brake,dt,trick){if(c.burnt){thr=0;brake=true;}else if(c.dmg>60){thr*=c.dmg>80?0.55:0.75;}const T=c.T,mode=player.driveMode==='wheelie'&&!T.bike?'normal':player.driveMode,drift=mode==='drift';const P=c.g.position;
   let h=c.heading,fx=Math.sin(h),fz=Math.cos(h);
