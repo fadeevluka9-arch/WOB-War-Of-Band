@@ -3120,6 +3120,43 @@ async function robStore(m,s){if(now<(s.cool||0)){toast('Касса пустая.
   await holdAt(I.spot,6,'Кассир складывает деньги… не отходи!');give(rew);save.stats.rob++;sfx.cash();toast(`+$${rew}! Беги, полиция уже едет!`);}
 
 // ---------- MAP ----------
+/* ===== Автоподстройка интерфейса под размер экрана ===== */
+const UI=(()=>{const st=document.documentElement.style,L={};let key='';
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(pr);
+  // кнопки под правый палец: [от правого края, от низа, размер] при масштабе 1
+  const RB={tFire:[0,0,96],tJump:[104,0,66],tWeap:[180,0,58],tRel:[186,68,48],tAct:[94,78,66],tCar:[12,108,66],tAim:[92,154,60],tGas:[0,0,96],tBrake:[108,0,80],tTrick:[112,90,66],tNitro:[196,84,62]};
+  const LB={tLeft:[0,0,92],tRight:[108,0,92]};const RW=258,RH=220;
+  const put=(id,o)=>{const e=$(id);if(e)for(const k in o)e.style[k]=typeof o[k]==='number'?Math.round(o[k])+'px':o[k];};
+  const vis=id=>{const e=$(id);return e&&e.offsetParent!==null||e&&getComputedStyle(e).display!=='none';};
+  function fit(){const W=innerWidth,H=innerHeight;if(!W||!H)return;const cs=getComputedStyle(pr),px=k=>parseFloat(cs[k])||0;
+    const sl=Math.max(14,px('paddingLeft')),sr=Math.max(14,px('paddingRight')),sb=Math.max(16,px('paddingBottom')),st0=Math.max(isTouch?8:12,px('paddingTop'));
+    const hud=$('hud'),obj=$('obj'),lvl=vis('wdesc')?1:0,adm=vis('admBtn')?1:0,rb=vis('rob')?1:0,bu=vis('bust')?1:0;
+    const k2=[W,H,sl,sr,sb,st0,hud.offsetHeight,hud.offsetWidth,obj.offsetHeight,$('prompt').offsetHeight,lvl,adm,rb,bu,document.body.classList.contains('incar')].join();if(k2===key)return;key=k2;
+    const u=isTouch?clamp(Math.min(W/844,H/390),.72,1.35):clamp(Math.min(W/1280,H/720),.62,1.7);
+    const map=isTouch?clamp(H*.29,84,190):180*u;L.u=u;
+    st.setProperty('--u',u.toFixed(3));st.setProperty('--map',Math.round(map)+'px');st.setProperty('--vh',H+'px');st.setProperty('--z',isTouch?'1':clamp(u,1,1.6).toFixed(2));
+    put('hud',{left:sl,top:st0});put('right',{right:sr,top:st0});
+    if(!isTouch){put('toasts',{right:sr,top:st0+map+56*u+(lvl?$('wdesc').offsetHeight+8:0)});const o=26*u,p1=o+(obj.offsetHeight?obj.offsetHeight+10*u:0);put('obj',{bottom:o});put('prompt',{bottom:p1});put('prog',{bottom:p1+$('prompt').offsetHeight+12*u});return;}
+    // правая группа влезает между картой и нижним краем и не шире 45% экрана
+    const k=clamp(Math.min((H-sb-st0-map-8-10)/RH,(W-sl-sr)*.45/RW,1.3),.55,1.3);L.k=k;
+    for(const id in RB){const b=RB[id];put(id,{right:sr+b[0]*k,bottom:sb+b[1]*k,width:b[2]*k,height:b[2]*k,left:'auto',top:'auto'});}
+    for(const id in LB){const b=LB[id];put(id,{left:sl+b[0]*k,bottom:sb+b[1]*k,width:b[2]*k,height:b[2]*k});}
+    const s=Math.max(40,48*u),mr=sr+map+8+8;put('tMap',{right:mr,top:st0,width:s,height:s});put('tPause',{right:mr+s+8,top:st0,width:s,height:s});
+    // звёзды и приметы встают левее карты, под кнопками карты и паузы
+    put('stars',{position:'fixed',right:mr,top:st0+s+6});const wr=Math.max(mr,sr+158*k);put('wdesc',{position:'fixed',right:wr,top:st0+s+8+26*u,maxWidth:158*u});
+    // слева под полосками здоровья: одежда или меню машины, рядом короткие сообщения
+    const hb=st0+hud.offsetHeight+8,c=Math.max(44,56*k);put('tCloth',{left:sl,top:hb,width:c,height:c});put('tCarMenu',{left:sl,top:hb,width:c,height:c});
+    const tx=sl+c+10;put('wheelie',{left:tx,top:hb});put('toasts',{left:tx,right:'auto',top:hb+22*u,alignItems:'flex-start',maxWidth:Math.min(230*u,W*.3)});
+    // верх по центру: задание, под ним ограбление и арест
+    const gl=sl+Math.max(130*u,hud.offsetWidth)+12,gr=mr+Math.max(s*2+8,lvl?158*u+wr-mr:0)+10,gw=W-gl-gr,t0=st0+(adm?36:0);
+    put('admBtn',{left:gl+gw/2,top:st0});put('obj',{left:gl+gw/2,top:t0,maxWidth:gw});
+    const ob=t0+(obj.offsetHeight?obj.offsetHeight+6:0);put('rob',{left:gl+gw/2,top:ob,width:Math.min(420*u,gw),maxWidth:'none'});put('bust',{left:gl+gw/2,top:ob+(rb?36:0),width:Math.min(260*u,gw)});
+    if(rb||bu)put('toasts',{top:Math.max(hb+22*u,ob+(rb+bu)*34)});
+    // низ по центру: режим езды, таймер, подсказка, полоска действия
+    const a=sl+212*k+8,b=W-sr-RW*k,cw=b-a,cx=(a+b)/2;put('drvMode',{left:cx,bottom:sb-8,maxWidth:cw});put('timer',{left:cx,bottom:sb+16*u});
+    put('prompt',{left:cx,bottom:sb+54*u,maxWidth:cw});put('prog',{left:cx,bottom:sb+58*u+($('prompt').offsetHeight?$('prompt').offsetHeight+6:0),width:Math.min(300*u,cw)});}
+  return {fit,L};})();
+setInterval(UI.fit,250);addEventListener('resize',UI.fit);UI.fit();
 const mini=$('mini').getContext('2d'),bmc=$('bmc').getContext('2d');
 function drawMap(ctx,size,cx,cz,scale,full){ctx.save();ctx.clearRect(0,0,size,size);ctx.fillStyle='#79b26a';ctx.fillRect(0,0,size,size);
   ctx.translate(size/2,size/2);ctx.scale(scale,scale);ctx.translate(-(cx+600),-(cz+600));ctx.drawImage(mapBase,0,0);
