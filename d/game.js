@@ -1938,12 +1938,13 @@ const trMat=new THREE.LineBasicMaterial({color:'#fff3a0'});
 function tracer(a,b){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,trMat);scene.add(l);tracers.push({l,t:0.07});}
 function hurtPlayer(d){if(ADM.god)return;d*=0.6;if(cut.active||busyRespawn)return;if(player.car)d*=0.5;if(player.armor>0){const a=Math.min(player.armor,d*0.7);player.armor-=a;d-=a;}player.hp-=d;hurtFlash();player.hitT=now;if(player.hp<=0){player.hp=0;respawn('hosp');}}
 function hitPop(p,d){const Q=p.g.position;sparks(Q.x,Q.y+1.25,Q.z,d>60?7:4);puff(Q.x,Q.y+1.3,Q.z,'#ffffff',0.55,0.18,0.2,0.9);p.wobT=now;}
-function damage(p,d,byPlayer){if(p.ko||p.kind==='actor')return;if(byPlayer&&(p.kind==='cop'||p.kind==='enemy'||p.kind==='target'))d*=1.6;p.hitT=now;hitPop(p,d);if(p.invuln){p.hp=Math.max(30,p.hp-d);return;}p.hp-=d;
+function damage(p,d,byPlayer){if(p.ko||p.kind==='actor'&&!p.prank)return;if(byPlayer&&(p.kind==='cop'||p.kind==='enemy'||p.kind==='target'))d*=1.6;p.hitT=now;hitPop(p,d);if(p.invuln){p.hp=Math.max(30,p.hp-d);return;}p.hp-=d;
   if(p.kind==='ped'&&p.state!=='calling'){p.state='flee';p.timer=8;p.threat=ppos.clone();if(p.hp>0)npcSay(p,'ped_hurt');}
   if(p.kind==='enemy'||p.kind==='target')p.aggro=true;
+  if(p.prank&&p.hp>0&&p.onHurt)p.onHurt(p);
   if(p.hp<=0)knockOut(p,byPlayer);}
-function knockOut(p,byPlayer){p.ko=true;p.koT=0;setIcon(p,TEX.star);sfx.ko();if(p.kind==='clerk'){for(const k in INT)if(INT[k].clerk===p){INT[k].killed=true;p.scared=false;p.reach=false;p.calling=false;if(p.pact){dropProps(p);p.pact=null;}}}
-  if(byPlayer){if(p.kind==='ped')crime(1,p.g.position.clone());else if(p.kind==='cop')crime(2,p.g.position.clone());else if(p.kind==='target')crime(2,p.g.position.clone());else if(p.kind==='enemy'&&p.crimeKO)crime(1,p.g.position.clone());}
+function knockOut(p,byPlayer){p.ko=true;p.koT=0;setIcon(p,TEX.star);sfx.ko();if(p.prank){dropProps(p);p.pact=null;}if(p.kind==='clerk'){for(const k in INT)if(INT[k].clerk===p){INT[k].killed=true;p.scared=false;p.reach=false;p.calling=false;if(p.pact){dropProps(p);p.pact=null;}}}
+  if(byPlayer){if(p.kind==='ped'||p.prank)crime(1,p.g.position.clone());else if(p.kind==='cop')crime(2,p.g.position.clone());else if(p.kind==='target')crime(2,p.g.position.clone());else if(p.kind==='enemy'&&p.crimeKO)crime(1,p.g.position.clone());}
   if(p.onKO)p.onKO();}
 function aimDown(){for(const p of people){if(p.kind!=='ped'||p.ko||!p.g.visible||p.downT>now)continue;const P=p.g.position;const dx=P.x-ppos.x,dz=P.z-ppos.z,d=Math.hypot(dx,dz);if(d>20||d<0.3)continue;if(Math.abs(wrapA(Math.atan2(dx,dz)-player.yaw))>0.35+0.8/d||!los(ppos,P))continue;
   p.downT=now+60;if(p.state==='calling'){setIcon(p,null);}p.state='down';p.act=null;p.idleT=0;if(Math.random()<0.6)npcSay(p,'ped_flee');}}
@@ -1952,7 +1953,7 @@ function camAimDir(from){const v=new V3();camera.getWorldDirection(v);const h=Ma
   for(const p of people){if(p.ko||!p.g.visible||p.kind==='ally'||p.kind==='friend'||p.inCar)continue;const qx=p.g.position.x-cx,qz=p.g.position.z-cz;const t=qx*dx+qz*dz;if(t<s0||t>80)continue;const off=Math.abs(qx*dz-qz*dx);if(off<0.55+t*0.012&&t<bt){bt=t;best=p;}}
   let L=80;for(let s2=s0;s2<80;s2+=0.5)if(solid(cx+dx*s2,cz+dz*s2)){L=s2;break;}
   const T=best&&bt<L?bt:L;const px=cx+dx*T,pz=cz+dz*T;if(Math.hypot(px-from.x,pz-from.z)<1)return player.yaw;return Math.atan2(px-from.x,pz-from.z);}
-function findTarget(from,dir,range,cone,filter){let best=null,bs=1e9;for(const p of people){if(p.ko||!p.g.visible||p.kind==='actor'||p.kind==='ally'||p.kind==='friend'||p.kind==='clerk'&&!(p.canHit&&OW()&&!mission&&player.inside))continue;if(filter&&!filter(p))continue;
+function findTarget(from,dir,range,cone,filter){let best=null,bs=1e9;for(const p of people){if(p.ko||!p.g.visible||p.kind==='actor'&&!p.prank||p.kind==='ally'||p.kind==='friend'||p.kind==='clerk'&&!(p.canHit&&OW()&&!mission&&player.inside))continue;if(filter&&!filter(p))continue;
   const dx=p.g.position.x-from.x,dz=p.g.position.z-from.z;const d=Math.hypot(dx,dz);if(d>range||d<0.1)continue;const ang=Math.abs(wrapA(Math.atan2(dx,dz)-dir));if(ang>cone+0.6/d)continue;const s=ang*10+d*0.05;if(s<bs&&los(from,p.g.position)){bs=s;best=p;}}return best;}
 const MAG={pistol:12,smg:30,shotgun:6,grenade:99},RELT={pistol:1.3,smg:2.0,shotgun:2.4,grenade:0.3};
 const RECOIL={pistol:{kick:.035,heat:.28,base:.012},smg:{kick:.016,heat:.11,base:.028},shotgun:{kick:.085,heat:.7,base:.11}};
@@ -1978,7 +1979,7 @@ function explode(x,y,z,R,byPlayer){const P=new V3(x,y,z);
   for(let i=0;i<10;i++)puff(x,y+0.3,z,'#d8c8a8',0.8,0.5,0,0.6);
   muzL.position.set(x,y+2,z);muzL.distance=24;muzL.intensity=2.6;muzT=now+0.25;
   noise(0.8,110,0.7);noise(0.3,900,0.3);const dP=d2(P,WP);if(dP<45)shake=Math.max(shake,0.7*(1-dP/45));
-  for(const p of people){if(p.ko||p.kind==='actor'||!p.g.visible||p.kind==='ally'||p.kind==='friend')continue;const d=d2(p.g.position,P);if(d<R){const k=1-d/R;damage(p,20+120*k,byPlayer);const dx=(p.g.position.x-x)/(d||1),dz=(p.g.position.z-z)/(d||1);p.shove={vx:dx*(6+10*k),vz:dz*(6+10*k),t:0.45};}}
+  for(const p of people){if(p.ko||p.kind==='actor'&&!p.prank||!p.g.visible||p.kind==='ally'||p.kind==='friend')continue;const d=d2(p.g.position,P);if(d<R){const k=1-d/R;damage(p,20+120*k,byPlayer);const dx=(p.g.position.x-x)/(d||1),dz=(p.g.position.z-z)/(d||1);p.shove={vx:dx*(6+10*k),vz:dz*(6+10*k),t:0.45};}}
   for(const c of cars){if(c.noDmg)continue;const d=d2(c.g.position,P);if(d<R+1.5){const k=1-d/(R+1.5);carImpact(c,10+55*k);if(c.vy!=null)c.vy+=5*k;c.air=Math.max(c.air||0,0.01);}}
   if(!player.car&&d2(ppos,P)<R)hurtPlayer(35*(1-d2(ppos,P)/R));else if(player.car&&d2(player.car.g.position,P)<R+1)shake=Math.max(shake,0.5);
   if(byPlayer&&now-lastShootCrime>2){lastShootCrime=now;crime(2,P.clone());}}
@@ -2063,7 +2064,7 @@ const FEMM={ftee:1,fshirt:1,granny:1};
 // падение: подгибаются колени, тело падает с ускорением и чуть подпрыгивает
 function fallPose(g,t,dir){const u=g.userData,q=Math.min(1,t/.72);g.rotation.x=dir*Math.PI/2*(q<1?q*q*(1.4*q-.4*q*q):1-Math.max(0,Math.sin((t-.72)*14))*.05*Math.exp(-(t-.72)*7));
   if(t<.5){const k=Math.sin(Math.min(1,t/.5)*Math.PI*.75);animOld(g,0,0,false,false);u.key='f1';u.inT=.12;u.legL.rotation.x=-.7*k;u.kneeL.rotation.x=1.5*k;u.legR.rotation.x=-.5*k;u.kneeR.rotation.x=1.2*k;u.torso.rotation.x=.35*k*-dir;u.B.footL.rotation.x=-.8*k;u.B.footR.rotation.x=-.7*k;if(ANM){u.mo=1;u.air=0;u.hof.set(0,0,0);ANM.pivots(u);}u.headG.rotation.x=.4*k*-dir;u.armL.rotation.set(-.7*k,0,-.7*k);u.armR.rotation.set(-.5*k,0,.8*k);u.elbL.rotation.x=u.elbR.rotation.x=-.7*k;}
-  else{poseKO(g);u.key='f2';u.inT=.3;if(dir>0){u.armL.rotation.set(-2.1,0,.5);u.elbL.rotation.x=-1.1;u.armR.rotation.set(-.2,0,.4);u.kneeL.rotation.x=.5;u.headG.rotation.y=.9;}}}
+  else{poseKO(g);u.key='f2';u.inT=.3;if(u.model==='granny'||u.model==='fshirt'){u.legL.rotation.z=.035;u.legR.rotation.z=-.035;u.kneeL.rotation.x=u.kneeR.rotation.x=.08;}if(dir>0){u.armL.rotation.set(-2.1,0,.5);u.elbL.rotation.x=-1.1;u.armR.rotation.set(-.2,0,.4);u.kneeL.rotation.x=.5;u.headG.rotation.y=.9;}}}
 function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P.x,P.z):curbY(P.x,P.z);
   if(p.ko){p.koT+=dt;if(p.koF==null||p.koT<dt*1.5)p.koF=Math.random()<.35?1:-1;fallPose(p.g,p.koT,p.koF);P.y=gy+0.2*Math.min(1,p.koT/.75);if(p.icon){p.icon.position.set(P.x,1.4,P.z);p.icon.material.rotation+=dt*3;}
     if(p.koT>7&&!p.keep){if(p.kind==='ped'&&d2(P,ppos)>25){placePed(p,ppos);}else if(p.kind==='cop'||p.kind==='enemy'&&!p.mission)removePerson(p);}return;}
@@ -2876,7 +2877,7 @@ function poseAct(p){const u=p.g.userData,a=p.pact,t=now-a.t0,k=a.k;
   else if(k==='wake'){const j=Math.sin(t*14);u.armL.rotation.x=u.armR.rotation.x=-2.7+j*0.4;u.armL.rotation.z=-0.4;u.armR.rotation.z=0.4;u.elbL.rotation.x=u.elbR.rotation.x=-0.3;u.root.position.y=Math.max(0,Math.sin(Math.min(t,0.4)*7.8))*0.25;u.headG.rotation.y=Math.sin(t*9)*0.5;if(u.eyes){for(const e of u.eyes)e.scale.y=1.4;}}
   else if(k==='hurry'){u.armR.rotation.x=-1.2+Math.sin(t*14)*0.5;u.elbR.rotation.x=-1.1;u.armL.rotation.x=-1.2-Math.sin(t*14)*0.5;u.elbL.rotation.x=-1.1;}}
 // clerk + prank actor update; returns true if handled
-function prankPerson(p){if(p.prankFn){p.prankFn(p);return true;}if(!p.pact)return false;if(p.kind==='clerk'&&p.pact.k!=='faint'){const P=p.g.position;p.g.rotation.y+=wrapA(Math.atan2(ppos.x-P.x,ppos.z-P.z)-p.g.rotation.y)*Math.min(1,dt*5);}
+function prankPerson(p){if(p.prankFn){p.prankFn(p);if(p.hitT&&now-p.hitT<.3)poseHit(p.g,1-(now-p.hitT)/.3);return true;}if(!p.pact)return false;if(p.kind==='clerk'&&p.pact.k!=='faint'){const P=p.g.position;p.g.rotation.y+=wrapA(Math.atan2(ppos.x-P.x,ppos.z-P.z)-p.g.rotation.y)*Math.min(1,dt*5);}
   if(now>p.pact.end){if(p.pact.k==='faint'){p.g.rotation.x=0;p.g.position.y=0;setIcon(p,null);}dropProps(p);p.pact=null;return false;}
   if(p.pact.k!=='faint')animOld(p.g,0,p.t,false,p.pact.talk&&now<p.pact.talk);poseAct(p);return true;}
 function prEv(dt2,fn){if(PR)PR.ev.push({t:now+dt2,fn});}
@@ -2891,7 +2892,7 @@ const prSetup={
   jam:R=>{R.jam=true;},
   faint:R=>{R.faint=true;},
   throw:R=>prEv(3.2,()=>{prAct(R.C,'throw',0.9);prHold(R.C,'loaf');bark('cashier','Вот тебе батон!');prEv(0.4,()=>{dropProps(R.C);const from=handPos(R.C);const to=ppos.clone();to.y=1.55;prFly('loaf',from,to,0.45,1.2,()=>{sfx.punch();hurtFlash();player.hitT=now;for(let i=0;i<6;i++)puff(ppos.x+rnd(-.3,.3),1.5,ppos.z+rnd(-.3,.3),'#e9c46a',0.25,0.5,rnd(-1,1),1);});prEv(1.3,()=>bark('cashier','Ладно, ладно, сдаюсь!'));});}),
-  granny:R=>{const q=prAt(R.I,1.4,1.6);const g=addPerson('actor',{m:'granny',shirt:'#c77dff',pants:'#5a189a',skin:'#f6cfb0',hair:'#dddddd',hs:0},q.x,q.z);pushOut(g.g.position,0.4);g.g.scale.setScalar(0.9);prHold(g,'purse');g.home=g.g.position.clone();g.st='queue';g.hits=0;R.actors.push(g);
+  granny:R=>{const q=prAt(R.I,1.4,1.6);const g=addPerson('actor',{m:'granny',shirt:'#c77dff',pants:'#5a189a',skin:'#f6cfb0',hair:'#dddddd',hs:0},q.x,q.z);pushOut(g.g.position,0.4);g.g.scale.setScalar(0.9);prHold(g,'purse');g.home=g.g.position.clone();g.st='queue';g.hits=0;g.prank=1;g.hp=g.max=60;g.onHurt=p=>{if(p.st==='queue')p.st='go';};R.actors.push(g);
     g.prankFn=p=>{const P=p.g.position,u=p.g.userData;const d=d2(P,ppos);
       if(p.st==='queue'){face(p,ppos.x,ppos.z);animOld(p.g,0,p.t,false,p.talkT>now);u.armR.rotation.x=-0.25;u.elbR.rotation.x=-1.3;u.root.rotation.x=0.18;if(now-R.t0>2.6&&!p.said){p.said=1;p.talkT=now+2.5;bark('granny','Молодой человек, тут вообще-то очередь!');}if(now-R.t0>5.5&&p.hits<3)p.st='go';}
       else if(p.st==='go'){moveTo(p,ppos.x,ppos.z,2.4);animHuman(p.g,p.spd,p.t,false,false);if(d<1.1){p.st='hit';p.hitT0=now;p.nextHit=now+0.25;bark('granny','Вот тебе, хулиган! Вот тебе!');}}
@@ -2899,12 +2900,12 @@ const prSetup={
         if(now>p.nextHit){p.nextHit=now+0.45;p.hits++;sfx.punch();player.hitT=now;hurtFlash();if(!ADM.god)player.hp=Math.max(1,player.hp-2);puff(ppos.x,1.4,ppos.z,'#ffffff',0.5,0.15,0,0.9);if(p.hits===2)bark('max','Ай! Бабушка, больно!');}
         if(p.hits>=4){p.st='back';}}
       else if(p.st==='back'){const dd=moveTo(p,p.home.x,p.home.z,1.6);animHuman(p.g,p.spd,p.t,false,false);if(dd<0.2){p.st='queue';p.said=1;}}};},
-  buyer:R=>{const q=prAt(R.I,-2.8,1.2);const b=addPerson('actor',{m:'tee',shirt:'#90e0ef',pants:'#023e8a',skin:'#e0ac69',hair:'#5c3d2e',hs:1},q.x,q.z);pushOut(b.g.position,0.4);b.g.rotation.y=-Math.PI/2;prHold(b,'chips');b.st='browse';R.actors.push(b);
+  buyer:R=>{const q=prAt(R.I,-2.8,1.2);const b=addPerson('actor',{m:'tee',shirt:'#90e0ef',pants:'#023e8a',skin:'#e0ac69',hair:'#5c3d2e',hs:1},q.x,q.z);pushOut(b.g.position,0.4);b.g.rotation.y=-Math.PI/2;prHold(b,'chips');b.st='browse';b.prank=1;b.hp=b.max=60;b.onHurt=p=>{p.st='pay';};R.actors.push(b);
     b.prankFn=p=>{const u=p.g.userData;
       if(p.st==='browse'){animOld(p.g,0,p.t,false,p.talkT>now);p.pact={k:'browse',t0:R.t0,end:1e9};poseAct(p);p.pact=null;if(now-R.t0>3.5&&!p.said){p.said=1;p.talkT=now+2.5;bark('buyer','Хм, с паприкой или с сыром…');}if(Math.random()<dt*0.4&&p.props[0])p.props[0].material=pM(pick(['#e63946','#ffb703','#3a86ff','#06d6a0']));if(RB&&RB.done||!RB&&now-R.t0>4)p.st='pay';}
       else if(p.st==='pay'){const t=R.I.spot;const dd=moveTo(p,t.x+0.6,t.z,1.6);animOld(p.g,p.spd,p.t,false,p.talkT>now);u.armR.rotation.x=-1.2;u.elbR.rotation.x=-0.6;if(dd<0.3){face(p,R.C.g.position.x,R.C.g.position.z);if(!p.paid){p.paid=1;p.talkT=now+2.5;bark('buyer','Мне вот эти чипсы, пожалуйста.');}}}};},
   guard:R=>{const ex=R.I.exit;const cx=ex.x+2.3,cz=ex.z-0.6;const ch=mkProp('chair');ch.position.set(cx,0,cz);ch.rotation.y=Math.PI;scene.add(ch);R.chair=ch;
-    const gd=addPerson('actor',{m:'work',peak:1,shirt:'#343a40',pants:'#212529',skin:'#c68642',hair:'#111',hat:'#212529'},cx,cz);gd.g.rotation.y=Math.PI;gd.st='sleep';R.actors.push(gd);const zt=iconTex('Z',null,'#ffffff');setIcon(gd,zt);gd.zt=zt;
+    const gd=addPerson('actor',{m:'work',peak:1,shirt:'#343a40',pants:'#212529',skin:'#c68642',hair:'#111',hat:'#212529'},cx,cz);gd.g.rotation.y=Math.PI;gd.st='sleep';gd.prank=1;gd.hp=gd.max=100;gd.onHurt=p=>{if(p.st!=='wake'){p.st='wake';p.w0=now;setIcon(p,TEX.alert);bark('guard','А? Что? Стоять!');}};R.actors.push(gd);const zt=iconTex('Z',null,'#ffffff');setIcon(gd,zt);gd.zt=zt;
     gd.prankFn=p=>{const P=p.g.position,u=p.g.userData;if(p.icon){p.icon.position.set(P.x+0.25,1.9+((now*0.6)%1)*0.5,P.z);p.icon.material.opacity=1-((now*0.6)%1);}
       if(p.st==='sleep'){animOld(p.g,0,p.t,false,false);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;if(Math.random()<dt*0.25)noise(.4,180,.04);if(RB&&RB.done&&RB.id===R.id&&d2(ppos,P)<5){p.st='wake';p.w0=now;setIcon(p,TEX.alert);bark('guard','А? Что? Стоять!');}}
       else if(p.st==='wake'){face(p,ppos.x,ppos.z);animOld(p.g,0,p.t,false,true);p.pact={k:'wake',t0:p.w0,end:1e9};poseAct(p);p.pact=null;if(now-p.w0>2.4){p.st='back';p.w0=now;bark('guard','Хр-р-р… пять минуточек…');setIcon(p,p.zt);p.g.rotation.y=Math.PI;}}
