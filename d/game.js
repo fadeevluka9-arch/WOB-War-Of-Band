@@ -867,7 +867,7 @@ function buildInteriors(){
       clerk(NPC.pepe,0,-4.6);I.spot=new V3(ox,0,oz-1.8);}
     if(id.startsWith('shop')){counter(5,-4,6);buildShopDetail(I,{add,box,ox,oz,Hh});
       clerk({m:'fshirt',shirt:'#06d6a0',pants:'#22223b',skin:'#ffdbac',hair:'#e8c37a'},5,-5.4);I.spot=new V3(ox+5,0,oz-2.6);}
-    if(id==='guns'){counter(0,-4,10,'#6f4e37');for(let i=-3;i<=3;i++){const gk=Object.keys(GUNG).filter(k=>k!=='grenade'),kk=gk[(i+3)%gk.length],gn=add(GUNG[kk],RM('iron',{c:'#5a5f66',m:.8,r:.35}),i*2.2,1.75+(i&1)*.75,-7.78);gn.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(0,0,-1),new V3(-1,0,0),new V3(0,1,0)));gn.scale.setScalar(kk==='pistol'?2.4:1.7);if(!i)box(0,-7.92,16,1.9,.08,'#5e3b1f',1.25,false);}
+    if(id==='guns'){counter(0,-4,10,'#6f4e37');for(let i=-3;i<=3;i++){const gk=Object.keys(GUNG).filter(k=>k!=='grenade'),kk=gk[(i+3)%gk.length],gn=add(GUNG[kk],GUNM[kk],i*2.2,1.75+(i&1)*.75,-7.78);gn.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(0,0,-1),new V3(-1,0,0),new V3(0,1,0)));gn.scale.setScalar(kk==='pistol'?2:1.6);if(!i)box(0,-7.92,16,1.9,.08,'#5e3b1f',1.25,false);}
       box(-8,4,3,1,3,'#3d405b');box(8,4,3,1,3,'#3d405b');const t=add(new THREE.PlaneGeometry(8,2.4),new THREE.MeshBasicMaterial({map:textTex('ТОЛЬКО БЕЗ ГЛУПОСТЕЙ','#3d2b1f','#ffd166')}),0,3.8,-7.95);
       clerk(NPC.pit,0,-5.4);I.spot=new V3(ox,0,oz-2.7);}
     if(id==='clothes'){counter(-5,-4.5,4,'#fff');for(const z of [-1,3])for(const x of [-6,0,6]){box(x,z,4,0.1,0.1,'#999',2,false);box(x-1.9,z,0.1,2,0.1,'#999',0,false);box(x+1.9,z,0.1,2,0.1,'#999',0,false);intRects.push({x0:ox+x-2,z0:oz+z-0.4,x1:ox+x+2,z1:oz+z+0.4});
@@ -964,6 +964,8 @@ const G={thigh:new THREE.CylinderGeometry(.15,.122,.48,12).translate(0,-.24,0),s
  nose:new THREE.SphereGeometry(.046,10,8).scale(.72,1,1.25),cap:new THREE.SphereGeometry(.262,16,8,0,Math.PI*2,0,Math.PI*.5).scale(.97,1,1.02),brim:new THREE.CylinderGeometry(.2,.2,.028,18).scale(1.05,1,.8),phone:new THREE.BoxGeometry(.05,.16,.09)};
 
 
+
+
 // ================= ЛЮДИ: гладкие модели со скелетом, лицом, одеждой и волосами (основа MakeHuman, CC0; сборка blender-assets/people/) =================
 const PPL=(()=>{const D=window.BLPPL,TX=window.BLPTX;if(!D||!TX)return null;
  const ab=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
@@ -1017,20 +1019,21 @@ const PPL=(()=>{const D=window.BLPPL,TX=window.BLPTX;if(!D||!TX)return null;
   const hairG=new THREE.Group();headG.add(hairG);
   const hand=R.P('elbR').distanceTo(R.P('finR'));const gp=typeof G!=='undefined'&&G.phone;
   const add=(geo,mt,y,z,p)=>{const x=new THREE.Mesh(geo,mt);x.position.set(0,y,z);p.add(x);return x;};
-  const gun=gp?add(GUNG.pistol,M('#23262b'),-hand,.035,B.elbR):new THREE.Object3D(),phone=gp?add(G.phone,PMat('#20232a'),-hand,.05,B.elbR):new THREE.Object3D();gun.visible=phone.visible=false;gun.castShadow=true;
-  const dm=()=>new THREE.Object3D();const u=g.userData={ppl:1,model:m,B,lift,hairG,b0,b1,sk,hand,hipY:R.P('legL').y,l1:-B.kneeL.position.y,l2:-B.footL.position.y,phone,root,torso,headG,legL:B.legL,legR:B.legR,kneeL:B.kneeL,kneeR:B.kneeR,armL:B.armL,armR:B.armR,elbL:B.elbL,elbR:B.elbR,gun,eyes:[dm(),dm(),dm(),dm()],mouth:dm(),ph:Math.random()*20,hsi:o.hs!=null?o.hs:0,grip:.32,parts:{}};
+  const gun=gp?add(GUNG.pistol,GUNM.pistol,-hand,.035,B.elbL):new THREE.Object3D(),phone=gp?add(G.phone,PMat('#20232a'),-hand,.05,B.elbL):new THREE.Object3D();gun.visible=phone.visible=false;gun.castShadow=true;
+  const dm=()=>new THREE.Object3D();const u=g.userData={ppl:1,model:m,B,lift,hairG,b0,b1,sk,hand,hipY:R.P('legL').y,l1:-B.kneeL.position.y,l2:-B.footL.position.y,phone,root,torso,headG,legL:B.legL,legR:B.legR,kneeL:B.kneeL,kneeR:B.kneeR,armL:B.armL,armR:B.armR,elbL:B.elbL,elbR:B.elbR,gun,eyes:[dm(),dm(),dm(),dm()],mouth:dm(),gk:'pistol',phS:'L',hof:new THREE.Vector3(),air:0,ph:Math.random()*20,hsi:o.hs!=null?o.hs:0,grip:.32,parts:{}};
   u.eyes[0].scale.y=u.eyes[1].scale.y=.5;u.mouth.scale.y=.6;headwear(u,o);
   g.updateMatrixWorld=function(f){sync(g,g.userData);THREE.Object3D.prototype.updateMatrixWorld.call(this,f);};return g;}
  const half=(h,a)=>{h.quaternion.copy(Q0).slerp(a.quaternion,.5);};const X1=new THREE.Vector3(1,0,0),qx=new THREE.Quaternion();
  function sync(g,u){if(!g.visible)return;const B=u.B;
   if(typeof camera!=='undefined'){V.setFromMatrixPosition(g.matrixWorld);const near=V.distanceToSquared(camera.position)<far2;u.b0.visible=near;u.b1.visible=!near;}
-  half(B.waistH,B.torso);B.waistH.scale.copy(B.torso.scale);half(B.neckH,B.head);
+  if(ANM)ANM.smooth(u);const mo=ANM&&u.mo;half(B.waistH,B.torso);if(mo){V.set(0,u.hipY+.1,0);B.waistH.position.copy(V).sub(V.clone().applyQuaternion(B.waistH.quaternion));}else B.waistH.position.set(0,0,0);B.waistH.scale.copy(B.torso.scale);half(B.neckH,B.head);
   for(const s of 'LR'){half(B['legH'+s],B['leg'+s]);half(B['kneeH'+s],B['knee'+s]);half(B['armH'+s],B['arm'+s]);half(B['elbH'+s],B['elb'+s]);
-   const lx=B['leg'+s].rotation.x,kx=B['knee'+s].rotation.x;B['foot'+s].rotation.x=cl(-(lx+kx)*.55,-.35,.6);
-   const c=u.fist||s==='R'&&(u.gun.visible||u.phone.visible)?1.25:s==='L'&&u.gun.visible?.95:u.grip;for(const [b,k] of [['fin',1],['fin2',1.15],['th',c>1?.55:.2]]){const q=B[b+s];q.quaternion.copy(q.userData.q0).multiply(qx.setFromAxisAngle(X1,c*k));}}
+   if(!mo){const lx=B['leg'+s].rotation.x,kx=B['knee'+s].rotation.x;B['foot'+s].rotation.x=cl(-(lx+kx)*.55,-.35,.6);}
+   const c=u.fist?1.5:s==='L'&&u.gun.visible&&u.gk!=='grenade'||s===(u.phS||'R')&&u.phone.visible?1.2:s==='L'&&u.gun.visible?.75:s==='R'&&u.gun.visible?(u.gk==='pistol'?1.2:1.0):u.grip;for(const [b,k] of [['fin',1],['fin2',1.15],['th',c>1?.55:.2]]){const q=B[b+s];q.quaternion.copy(q.userData.q0).multiply(qx.setFromAxisAngle(X1,c*k));}}
   // опора на ногу: таз опускается ровно настолько, чтобы стопа стояла на земле
   const ext=s=>{const a=B['leg'+s].rotation.x;return u.l1*Math.cos(a)+u.l2*Math.cos(a+B['knee'+s].rotation.x);};
-  if(u.gl)u.lift.position.y=Math.max(ext('L'),ext('R'))-(u.l1+u.l2);else{const f=cl(Math.min(Math.abs(u.legL.rotation.x),Math.abs(u.legR.rotation.x))/1.2,0,1);u.lift.position.y=-(u.hipY-.92)*f;}
+  if(mo)u.lift.position.y=ANM.lift(u);else if(u.gl)u.lift.position.y=Math.max(ext('L'),ext('R'))-(u.l1+u.l2);else{const f=cl(Math.min(Math.abs(u.legL.rotation.x),Math.abs(u.legR.rotation.x))/1.2,0,1);u.lift.position.y=-(u.hipY-.92)*f;}
+  if(u.S){const S=u.S,y=u.lift.position.y;if(S.yo){S.yo=0;S.y=S.ly-y;}if(S.nw){S.nw=0;S.yw=S.w;}if(S.yw)u.lift.position.y+=S.y*S.yw;S.ly=u.lift.position.y;}
   if(u.b0.visible){const i=u.b0.morphTargetInfluences;i[0]=Math.max(.13,cl((.5-u.eyes[0].scale.y)/.38,0,1));i[1]=cl((u.mouth.scale.y-.6)/2.2,0,1)*.85;}}
  function dress(g,o){let u=g.userData;const nm=o.m&&D[o.m]?o.m:'tee';if(nm!==u.model){const id=u.b0.morphTargetInfluences,n=make(o);u.sk.dispose();g.remove(u.lift);g.add(n.userData.lift);Object.assign(u,n.userData);u.b0.morphTargetInfluences[2]=id[2];u.b0.morphTargetInfluences[3]=id[3];}const m=u.model;u.b0.material=mats(m,o,0);u.b1.material=mats(m,o,1);headwear(u,o);}
  // бронежилет полиции
@@ -1048,7 +1051,8 @@ function makeHuman(o){return PPL.make(o);}
 function dress(g,o){PPL.dress(g,o);}
 function faceAnim(u,t,talk){const ph=u.ph||0;const bt=(t+ph)%3.7;const bl=bt<0.12?0.12:1;for(let i=0;i<2;i++)u.eyes[i].scale.y=bl*.5;for(let i=2;i<4;i++)u.eyes[i].visible=bl>0.5;
   if(u.mouth)u.mouth.scale.set(talk?0.68:.8,talk?.6+Math.abs(Math.sin(t*13+ph))*2.4:.6,1);}
-function animHuman(g,spd,t,aim,talk){const u=g.userData;u.gl=1;u.fist=0;u.elbL.rotation.z=u.elbR.rotation.z=0;u.headG.rotation.z=0;if(u.eyes)faceAnim(u,t,talk);if(u.phone)u.phone.visible=false;u.root.rotation.y=0;const s=Math.min(spd/3.8,1.25),run=spd>4.6;const ph=t*(run?10.5:7.2);const sn=Math.sin(ph),cs=Math.cos(ph);
+function animHuman(g,spd,t,aim,talk,act){if(ANM&&g.userData.ppl)ANM.human(g,spd,t,aim,talk,act);else animOld(g,spd,t,aim,talk);}
+function animOld(g,spd,t,aim,talk){const u=g.userData;if(ANM&&u.ppl){ANM.reset(u);ANM.gunRest(u);u.key='o';}u.gl=1;u.fist=0;u.elbL.rotation.z=u.elbR.rotation.z=0;u.headG.rotation.z=0;if(u.eyes)faceAnim(u,t,talk);if(u.phone)u.phone.visible=false;u.root.rotation.y=0;const s=Math.min(spd/3.8,1.25),run=spd>4.6;const ph=t*(run?10.5:7.2);const sn=Math.sin(ph),cs=Math.cos(ph);
   const sw=(run?0.95:0.62)*s;const fw=a=>a>0?a:a*0.72;u.legL.rotation.x=fw(sn)*sw;u.legR.rotation.x=fw(-sn)*sw;u.legL.rotation.z=u.legR.rotation.z=0;
   const kb=run?1.35:0.75;u.kneeL.rotation.x=0.05+s*kb*Math.max(0,cs)*(run?1:0.9)+(run?0.25*s:0);u.kneeR.rotation.x=0.05+s*kb*Math.max(0,-cs)*(run?1:0.9)+(run?0.25*s:0);
   const tp=t+(u.ph||0);const breathe=Math.sin(tp*2.2)*0.012;
@@ -1061,27 +1065,132 @@ function animHuman(g,spd,t,aim,talk){const u=g.userData;u.gl=1;u.fist=0;u.elbL.r
   u.armL.rotation.x=talk?-0.6+Math.sin(t*9)*0.4:-sn*ab;u.armL.rotation.z=s<0.05?-0.09-Math.sin(tp*2.2)*0.01:-0.1;u.elbL.rotation.x=talk?-0.9:-(run?1.45+0.2*sn:0.3+0.3*Math.max(0,-sn))*Math.max(0.15,Math.min(1,s))-(s<0.05?0.15:0);
   if(aim){u.armR.rotation.x=-Math.PI/2;u.armR.rotation.z=0;u.elbR.rotation.x=0;u.armL.rotation.x=-1.52;u.armL.rotation.z=0.52;u.elbL.rotation.x=-0.12;}
   else{u.armR.rotation.x=talk?-0.3+Math.sin(t*7)*0.3:sn*ab;u.armR.rotation.z=s<0.05?0.09+Math.sin(tp*2.2)*0.01:0.1;u.elbR.rotation.x=talk?-0.6:-(run?1.45-0.2*sn:0.3+0.3*Math.max(0,sn))*Math.max(0.15,Math.min(1,s))-(s<0.05?0.15:0);}}
-function posePhone(g,t){const u=g.userData;u.armR.rotation.x=-0.35;u.armR.rotation.z=-0.55;u.elbR.rotation.x=-2.35;if(u.phone)u.phone.visible=true;u.headG.rotation.z=-0.12;u.headG.rotation.y=Math.sin(t*0.8)*0.25;u.armL.rotation.x=Math.sin(t*1.7)*0.25-0.2;u.elbL.rotation.x=-0.6;}
+function posePhone(g,t){const u=g.userData;if(ANM&&u.mo){ANM.phone(u);return;}u.armR.rotation.x=-0.35;u.armR.rotation.z=-0.55;u.elbR.rotation.x=-2.35;if(u.phone)u.phone.visible=true;u.headG.rotation.z=-0.12;u.headG.rotation.y=Math.sin(t*0.8)*0.25;u.armL.rotation.x=Math.sin(t*1.7)*0.25-0.2;u.elbL.rotation.x=-0.6;}
 function poseLook(g,t){const u=g.userData;u.headG.rotation.y=Math.sin(t*0.9)*0.9;u.armL.rotation.z=-0.5;u.armR.rotation.z=0.5;u.elbL.rotation.x=u.elbR.rotation.x=-1.25;u.elbL.rotation.z=1.0;u.elbR.rotation.z=-1.0;u.armL.rotation.x=u.armR.rotation.x=0.4;}
 function poseStretch(g,t){const u=g.userData;const k=Math.max(0,Math.sin(t*1.3));u.armL.rotation.x=u.armR.rotation.x=-2.8*k;u.elbL.rotation.x=u.elbR.rotation.x=-0.5*k;u.root.rotation.x=-0.12*k;u.headG.rotation.x=-0.3*k;}
 function poseWave(g,t){const u=g.userData;u.armR.rotation.x=-2.7;u.armR.rotation.z=-0.3+Math.sin(t*9)*0.35;u.elbR.rotation.x=-0.4;}
-function poseKO(g){const u=g.userData;u.gl=0;u.armL.rotation.z=-0.95;u.armR.rotation.z=0.75;u.armL.rotation.x=u.armR.rotation.x=-0.3;u.elbL.rotation.x=u.elbR.rotation.x=-0.3;u.legL.rotation.z=-0.16;u.legR.rotation.z=0.12;u.legL.rotation.x=u.legR.rotation.x=0;u.kneeL.rotation.x=0.4;u.kneeR.rotation.x=0.1;u.headG.rotation.y=0.6;u.root.position.y=0;u.root.rotation.x=0;if(u.eyes){u.eyes[0].scale.y=u.eyes[1].scale.y=0.12;u.eyes[2].visible=u.eyes[3].visible=false;}}
-function poseGuard(g,pn,t){const u=g.userData;u.fist=1;const bob=Math.sin(t*6)*0.05;u.armL.rotation.x=u.armR.rotation.x=-0.75+bob;u.armL.rotation.z=-0.12;u.armR.rotation.z=0.12;u.elbL.rotation.x=u.elbR.rotation.x=-1.95;
+function poseKO(g){const u=g.userData;if(ANM){ANM.reset(u);u.key='ko';}u.gl=0;u.armL.rotation.z=-0.95;u.armR.rotation.z=0.75;u.armL.rotation.x=u.armR.rotation.x=-0.3;u.elbL.rotation.x=u.elbR.rotation.x=-0.3;u.legL.rotation.z=-0.16;u.legR.rotation.z=0.12;u.legL.rotation.x=u.legR.rotation.x=0;u.kneeL.rotation.x=0.4;u.kneeR.rotation.x=0.1;u.headG.rotation.y=0.6;u.root.position.y=0;u.root.rotation.x=0;if(u.eyes){u.eyes[0].scale.y=u.eyes[1].scale.y=0.12;u.eyes[2].visible=u.eyes[3].visible=false;}}
+function poseGuard(g,pn,t,s){const u=g.userData;if(ANM&&u.mo){ANM.guard(g,pn,s||0,t);return;}u.fist=1;const bob=Math.sin(t*6)*0.05;u.armL.rotation.x=u.armR.rotation.x=-0.75+bob;u.armL.rotation.z=-0.12;u.armR.rotation.z=0.12;u.elbL.rotation.x=u.elbR.rotation.x=-1.95;
   if(pn===1){u.armR.rotation.x=-1.6;u.armR.rotation.z=-0.1;u.elbR.rotation.x=-0.12;u.torso.rotation.y=-0.3;}else if(pn===2){u.armL.rotation.x=-1.6;u.armL.rotation.z=0.1;u.elbL.rotation.x=-0.12;u.torso.rotation.y=0.3;}u.headG.rotation.x=0.12;}
-function poseHandsUp(g,t){const u=g.userData;u.armL.rotation.x=u.armR.rotation.x=-2.9;u.armL.rotation.z=-0.28;u.armR.rotation.z=0.28;u.elbL.rotation.x=u.elbR.rotation.x=-0.35+Math.sin(t*6)*0.05;u.legL.rotation.x=u.legR.rotation.x=0;u.kneeL.rotation.x=u.kneeR.rotation.x=0.05;u.headG.rotation.x=0.1;}
-function poseHit(g,k){const u=g.userData;u.root.rotation.x=-0.35*k;u.headG.rotation.x=-0.4*k;u.armL.rotation.x=u.armR.rotation.x=-0.6*k;u.armL.rotation.z=-0.6*k;u.armR.rotation.z=0.6*k;}
-function poseSit(g){const u=g.userData;u.gl=0;u.legL.rotation.x=u.legR.rotation.x=-1.35;u.kneeL.rotation.x=u.kneeR.rotation.x=1.45;u.armL.rotation.x=u.armR.rotation.x=-1.0;u.elbL.rotation.x=u.elbR.rotation.x=-0.5;u.root.position.y=0;u.root.rotation.x=0.1;u.torso.rotation.y=0;}
+function poseHandsUp(g,t){const u=g.userData;if(ANM){ANM.reset(u);u.key='up';}u.armL.rotation.x=u.armR.rotation.x=-2.9;u.armL.rotation.z=-0.28;u.armR.rotation.z=0.28;u.elbL.rotation.x=u.elbR.rotation.x=-0.35+Math.sin(t*6)*0.05;u.legL.rotation.x=u.legR.rotation.x=0;u.kneeL.rotation.x=u.kneeR.rotation.x=0.05;u.headG.rotation.x=0.1;}
+function poseHit(g,k){const u=g.userData;if(ANM&&u.mo){ANM.hit(u,k);return;}u.root.rotation.x=-0.35*k;u.headG.rotation.x=-0.4*k;u.armL.rotation.x=u.armR.rotation.x=-0.6*k;u.armL.rotation.z=-0.6*k;u.armR.rotation.z=0.6*k;}
+function poseSit(g){const u=g.userData;if(ANM){ANM.reset(u);u.key='sit';}u.gl=0;u.legL.rotation.x=u.legR.rotation.x=-1.35;u.kneeL.rotation.x=u.kneeR.rotation.x=1.45;u.armL.rotation.x=u.armR.rotation.x=-1.0;u.elbL.rotation.x=u.elbR.rotation.x=-0.5;u.root.position.y=0;u.root.rotation.x=0.1;u.torso.rotation.y=0;}
 const RS={z:.3,y:.2,rx:.3,lx:-1.35,k:1.25,L:[-.22,-.28,-1.2],R:[-.3,-.08,-1.2]};
 const RIDE={z:.56,y:-.04,rx:.2,lx:-1.5,lz:.3,k:1.5,hx:-.14,ax:-1.05,az:.45,e:-.4};
 function poseRide(g,m){if(m){const u=g.userData,r=RIDE;poseSit(g);u.fist=1;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-r.lz;u.legR.rotation.z=r.lz;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=r.hx;u.armL.rotation.x=u.armR.rotation.x=r.ax;u.armL.rotation.z=-r.az;u.armR.rotation.z=r.az;u.elbL.rotation.x=u.elbR.rotation.x=r.e;return;}const u=g.userData;poseSit(g);u.fist=1;if(PRP.ok){const r=RS;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-.16;u.legR.rotation.z=.16;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=-.1;u.armL.rotation.x=r.L[0];u.armL.rotation.z=r.L[1];u.elbL.rotation.x=r.L[2];u.armR.rotation.x=r.R[0];u.armR.rotation.z=r.R[1];u.elbR.rotation.x=r.R[2];return;}u.root.rotation.x=0.52;u.legL.rotation.x=u.legR.rotation.x=-1.55;u.legL.rotation.z=-0.3;u.legR.rotation.z=0.3;u.kneeL.rotation.x=u.kneeR.rotation.x=1.3;u.headG.rotation.x=-0.38;u.armL.rotation.x=u.armR.rotation.x=-1.62;u.armL.rotation.z=-0.17;u.armR.rotation.z=0.17;u.elbL.rotation.x=u.elbR.rotation.x=-0.12;}
 // оружие в руке: ствол смотрит по -y, верх по +z
-const GUNG=(()=>{const mk=L=>{const P=[],N=[];for(const [w,l,h,y,z,r] of L){const b=new THREE.BoxGeometry(w,l,h);if(r)b.rotateX(r);b.translate(0,y,z);const q=b.toNonIndexed();P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g;};
- return {pistol:mk([[.034,.23,.04,-.06,.035],[.03,.2,.022,-.05,.006],[.032,.05,.12,.025,-.04,-.22],[.012,.05,.008,-.045,-.03],[.012,.008,.03,-.068,-.016],[.008,.014,.014,-.165,.06],[.02,.012,.012,.045,.06],[.016,.02,.016,-.182,.035]]),
- smg:mk([[.046,.34,.065,-.1,.03],[.036,.05,.12,.03,-.045,-.22],[.032,.05,.2,-.1,-.09,.12],[.02,.16,.02,-.34,.035],[.03,.05,.03,-.42,.035],[.04,.12,.045,-.23,-.01],[.02,.16,.025,.15,.03],[.03,.025,.11,.235,.005],[.014,.02,.03,-.25,.075],[.02,.12,.014,-.05,.07]]),
- shotgun:mk([[.046,.24,.065,-.04,.025],[.026,.52,.026,-.4,.042],[.024,.44,.024,-.36,.012],[.044,.17,.045,-.32,.01],[.036,.09,.055,.09,-.005,-.35],[.042,.24,.075,.22,-.035,-.16],[.01,.014,.014,-.64,.06]]),
- grenade:(()=>{const s=new THREE.SphereGeometry(.05,10,8);s.scale(1,1.25,1);return s;})()};})();
-function setGun(u,k){const g=GUNG[k]||GUNG.pistol;if(u.gun&&u.gun.isMesh&&u.gun.geometry!==g)u.gun.geometry=g;}
-function poseJump(g,vy){const u=g.userData;u.gl=0;const k=vy>0?1:0.6;u.legL.rotation.x=-0.9*k;u.kneeL.rotation.x=1.5*k;u.legR.rotation.x=0.25;u.kneeR.rotation.x=1.0*k;u.armL.rotation.x=-2.3*k;u.armR.rotation.x=u.armR.rotation.x<-1.4?u.armR.rotation.x:-2.0*k;u.elbL.rotation.x=-0.3;u.root.position.y=0;}
+const GUNI={},GUNM={},GUNG=(()=>{const D=window.BLGUN,TX={},o={};
+ const U=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
+ // d: куда смотрит ствол у исходной модели, gy/gz: место ладони, muz: дуло, sup: вторая рука, mag: магазин
+ const I={pistol:{d:-1,gy:.052,gz:.078,muz:[0,-.19,.08],sup:[.035,-.012,-.012],mag:[.01,.01,-.11],tw:.8,me:.55,r:.42},smg:{d:1,gy:.075,gz:-.07,muz:[0,-.42,.16],sup:[.012,-.27,.075],mag:[0,-.2,-.03],tw:1.2,me:.5,r:.5},shotgun:{d:-1,gy:.105,gz:.215,muz:[0,-.72,.06],sup:[.012,-.35,-.01],mag:[0,-.12,-.01],tw:2.4,me:.35,r:.5},grenade:{d:1,gy:.045,gz:0,muz:[0,0,0],sup:null,me:.3,r:.6}};
+ const tx=h=>{if(TX[h])return TX[h];const im=new Image(),t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;im.onload=()=>{t.needsUpdate=true;};im.src=D.t[h].d;return TX[h]=t;};
+ for(const k in I){const q=GUNI[k]=I[k],C=D.m['g_'+k],P=[],N=[],UV=[],X=[];const g=new THREE.BufferGeometry(),M2=[];
+  for(const e of C.g){const p=new Int16Array(U(e.p)),n=new Int8Array(U(e.n)),u=e.u?new Int16Array(U(e.u)):null,ix=new Uint16Array(U(e.i)),b=P.length/3,s=q.d;
+   for(let i=0;i<p.length;i+=3){P.push(p[i]/C.s*s,-(p[i+2]/C.s-q.gz)*s,p[i+1]/C.s-q.gy);N.push(n[i]/127*s,-n[i+2]/127*s,n[i+1]/127);}for(let i=0;i<p.length/3*2;i++)UV.push(u?u[i]/e.us:0);
+   g.addGroup(X.length,ix.length,M2.length);for(const i of ix)X.push(b+i);const T=D.t[e.m];M2.push(new THREE.MeshStandardMaterial({map:T?tx(e.m):null,color:T?(k==='smg'?'#c9ccd2':'#ffffff'):'#444a52',roughness:q.r,metalness:q.me,envMapIntensity:.9}));}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(X);g.computeBoundingSphere();o[k]=g;GUNM[k]=M2;}
+ return o;})();
+function gunMuz(u,out){u.gun.updateWorldMatrix(true,false);return u.gun.localToWorld(out.fromArray((GUNI[u.gk]||GUNI.pistol).muz));}
+function setGun(u,k){if(!GUNG[k])k='pistol';u.gk=k;const g=GUNG[k];if(u.gun&&u.gun.isMesh&&u.gun.geometry!==g){u.gun.geometry=g;u.gun.material=GUNM[k];}}
+// ================= ЖИВЫЕ ДВИЖЕНИЯ: записи настоящих людей (100STYLE CC BY 4.0, CMU, Microsoft Rocketbox MIT; сборка blender-assets/anim/) =================
+const ANM=(()=>{const D=window.BLANM;if(!D||!PPL)return null;
+ const i16=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Int16Array(u.buffer);};
+ const C={};for(const k in D.C){const c=D.C[k],q=i16(c.q),p=i16(c.p),Q=new Float32Array(q.length),P=new Float32Array(p.length);for(let i=0;i<q.length;i++)Q[i]=q[i]/32767;for(let i=0;i<p.length;i++)P[i]=p[i]/8000;C[k]={n:c.n,d:c.d,v:c.v,h:c.h,Q,P,once:/^(jab|cross)/.test(k)};}
+ // l записи = R игры (левая рука персонажа у +x)
+ const JN=['root','torso','headG','legR','legL','kneeR','kneeL','footR','footL','armR','armL','elbR','elbL'];
+ const B=(u,i)=>i===7?u.B.footR:i===8?u.B.footL:u[JN[i]];
+ const FEM={ftee:1,fshirt:1,granny:1};
+ const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion(),qi=new THREE.Quaternion(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),v5=new THREE.Vector3(),v6=new THREE.Vector3(),m4=new THREE.Matrix4(),UP=new THREE.Vector3(0,1,0),AX=new THREE.Vector3(1,0,0),AZ=new THREE.Vector3(0,0,1);
+ const cl=(x,a,b)=>x<a?a:x>b?b:x,wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),st=x=>{x=cl(x,0,1);return x*x*(3-2*x);};
+ // записать кадр клипа в суставы (маска: с какого по какой)
+ function put(u,c,ph,from,to,amp){const n=c.n;let f,i,j;if(c.once){f=cl(ph,0,1)*(n-1);i=Math.min(n-2,f|0);j=i+1;}else{f=(ph-Math.floor(ph))*n;i=(f|0)%n;j=(i+1)%n;}const w=f-Math.floor(f);const Q=c.Q;
+  for(let k=from;k<to;k++){const a=(i*13+k)*4,b=(j*13+k)*4;let x=Q[a]+(Q[b]-Q[a])*w,y=Q[a+1]+(Q[b+1]-Q[a+1])*w,z=Q[a+2]+(Q[b+2]-Q[a+2])*w,s=Q[a+3]+(Q[b+3]-Q[a+3])*w;
+   if(Q[a]*Q[b]+Q[a+1]*Q[b+1]+Q[a+2]*Q[b+2]+Q[a+3]*Q[b+3]<0){x=Q[a];y=Q[a+1];z=Q[a+2];s=Q[a+3];}
+   const o=B(u,k).quaternion.set(x,y,z,s).normalize();if(amp&&amp!==1&&k>2){qa.copy(o);if(qa.w<0)qa.set(-qa.x,-qa.y,-qa.z,-qa.w);const an=2*Math.acos(Math.min(1,qa.w)),sn=Math.sqrt(Math.max(0,1-qa.w*qa.w));if(sn>1e-3){v1.set(qa.x/sn,qa.y/sn,qa.z/sn);o.setFromAxisAngle(v1,an*amp);}}}
+  if(from===0){const P=c.P,a=i*4,b=j*4,s=u.hipY/c.h;u.hof.set((P[a]+(P[b]-P[a])*w)*s,0,(P[a+2]+(P[b+2]-P[a+2])*w)*s);u.air=Math.max(0,P[a+3]+(P[b+3]-P[a+3])*w)*s;}}
+ // таз и поясница поворачиваются вокруг себя, а не вокруг пола
+ function pivots(u){v1.set(0,u.hipY,0);v2.copy(v1).applyQuaternion(u.root.quaternion);u.root.position.copy(v1).sub(v2).add(u.hof);
+  v1.set(0,u.hipY+.1,0);v2.copy(v1).applyQuaternion(u.torso.quaternion);u.torso.position.copy(v1).sub(v2);}
+ function reset(u){for(let i=0;i<13;i++)B(u,i).rotation.set(0,0,0);u.root.position.set(0,0,0);u.torso.position.set(0,0,0);u.torso.scale.set(1,1,1);u.mo=0;u.fr=1;}
+ const rx=(o,a)=>o.quaternion.multiply(qb.setFromAxisAngle(AX,a));
+ function crouch(u,a){for(const s of 'LR'){rx(u['leg'+s],-a);rx(u['knee'+s],a*1.75);rx(u.B['foot'+s],-a*.75);}}
+ // рука тянется к точке (в осях корпуса): T точка ладони, pole куда смотрит локоть, tw поворот кисти
+ function reach(u,s,T,pole,tw){const A=u['arm'+s],E=u['elb'+s],a=-E.position.y,b=u.hand-.035;v1.copy(T).sub(A.position);const L=cl(v1.length(),Math.abs(a-b)+.02,(a+b)*.995);v1.normalize();const ca=cl((a*a+L*L-b*b)/(2*a*L),-1,1),sa=Math.sqrt(1-ca*ca);
+  v2.copy(pole).addScaledVector(v1,-pole.dot(v1)).normalize();v3.copy(v1).multiplyScalar(ca).addScaledVector(v2,sa);v4.copy(v1).multiplyScalar(L).addScaledVector(v3,-a).normalize();
+  const c=cl(v3.dot(v4),-1,1);v5.copy(v4).addScaledVector(v3,-c);if(v5.lengthSq()<1e-6)v5.copy(v2).negate();v5.normalize();v2.copy(v3).negate();v6.crossVectors(v2,v5);m4.makeBasis(v6,v2,v5);A.quaternion.setFromRotationMatrix(m4);E.quaternion.setFromAxisAngle(AX,-Math.acos(c));if(tw)E.quaternion.multiply(qb.setFromAxisAngle(UP,tw));}
+ const f0=new THREE.Vector3(),up0=new THREE.Vector3(),T1=new THREE.Vector3(),T2=new THREE.Vector3(),mid=new THREE.Vector3(),pl=new THREE.Vector3(),gq=new THREE.Quaternion(),tq=new THREE.Quaternion(),off=new THREE.Vector3();
+ // ружьё держат руки: h место хвата от середины плеч, f направление ствола, r наклон, sup рука на цевье
+ function hold(u,h,f,roll,sup,supT,sw){const G=GUNI[u.gk]||GUNI.pistol;tq.copy(u.root.quaternion).multiply(u.torso.quaternion).invert();mid.copy(u.armL.position).add(u.armR.position).multiplyScalar(.5);
+  f0.copy(f).normalize().applyQuaternion(tq);up0.copy(UP).applyQuaternion(tq);if(roll)up0.applyAxisAngle(f0,roll);
+  v1.copy(f0).negate();v2.copy(up0).addScaledVector(v1,-up0.dot(v1)).normalize();v3.crossVectors(v1,v2);m4.makeBasis(v3,v1,v2);gq.setFromRotationMatrix(m4);
+  T1.copy(h).applyQuaternion(tq).add(mid);pl.set(-.55,-1,-.15).applyQuaternion(tq);reach(u,'L',T1,pl,0);
+  qc.copy(u.armL.quaternion).multiply(u.elbL.quaternion).invert();u.gun.quaternion.copy(qc).multiply(gq);u.gun.position.set(.022,-u.hand+.04,.012);
+  // где на самом деле оказалось оружие
+  off.copy(u.gun.position).applyQuaternion(u.elbL.quaternion).add(u.elbL.position).applyQuaternion(u.armL.quaternion).add(u.armL.position);
+  if(sup){T2.fromArray(sup).applyQuaternion(gq).add(off);if(supT){v1.copy(supT).applyQuaternion(tq).add(mid);T2.lerp(v1,sw);}pl.set(.5,-1,.1).applyQuaternion(tq);reach(u,'R',T2,pl,G.tw||0);}}
+ function phone(u){u.phone.visible=true;qc.copy(u.headG.quaternion);u.headG.quaternion.multiply(qa.setFromAxisAngle(AZ,.1));T1.set(-.135,.045,.065).applyQuaternion(qc).add(u.headG.position);pl.set(-.5,-1,.25);reach(u,'L',T1,pl,0);qa.copy(u.armL.quaternion).multiply(u.elbL.quaternion).invert();
+  u.phone.quaternion.copy(qa).multiply(qc).multiply(qb.setFromAxisAngle(AX,-.5));u.phone.scale.set(.3,.95,.85);v1.set(-.1,.045,.06).applyQuaternion(qc).add(u.headG.position);v2.copy(u.elbL.position).applyQuaternion(u.armL.quaternion).add(u.armL.position);u.phone.position.copy(v1.sub(v2)).applyQuaternion(qa);}
+ function gunRest(u){u.gun.quaternion.set(0,0,0,1);u.gun.position.set(u.gk==='grenade'?.045:.022,-u.hand+(u.gk==='grenade'?-.01:.04),.012);}
+ const ID=new THREE.Quaternion(),hv=new THREE.Vector3(),fv=new THREE.Vector3(),sv=new THREE.Vector3();
+ function upright(u,yaw,pitch,k){// корпус ровно к цели, как бы ни шли ноги
+  qa.setFromAxisAngle(UP,yaw).multiply(qb.setFromAxisAngle(AX,pitch));qc.copy(u.root.quaternion).invert().multiply(qa);u.torso.quaternion.slerp(qc,k);}
+ function headTo(u,yaw,pitch,k){qa.setFromAxisAngle(UP,yaw).multiply(qb.setFromAxisAngle(AX,pitch));qc.copy(u.root.quaternion).multiply(u.torso.quaternion).invert().multiply(qa);u.headG.quaternion.slerp(qc,k);}
+ function human(g,spd,t,aim,talk,act){const u=g.userData,fem=FEM[u.model];
+  const A=u.an||(u.an={t:t,x:g.position.x,z:g.position.z,vx:0,vz:0,ry:g.rotation.y,yr:0,ph:Math.random(),id:(Math.random()*997)|0,rc:0});
+  let d=t-A.t;A.t=t;if(!(d>0&&d<.3))d=.016;
+  const dx=g.position.x-A.x,dz=g.position.z-A.z,jump=Math.hypot(dx,dz)>1.5,k=1-Math.exp(-d*12);if(!jump){A.vx+=(dx/d-A.vx)*k;A.vz+=(dz/d-A.vz)*k;}A.x=g.position.x;A.z=g.position.z;
+  A.yr+=(cl(wr(g.rotation.y-A.ry)/d,-6,6)-A.yr)*(1-Math.exp(-d*7));A.ry=g.rotation.y;A.rc*=Math.exp(-d*13);
+  reset(u);u.mo=1;u.gl=0;u.fist=0;if(u.eyes)faceAnim(u,t,talk);if(u.phone)u.phone.visible=false;
+  const armed=u.gun.visible,long=armed&&(u.gk==='smg'||u.gk==='shotgun');
+  let nm,ph,amp=1,yaw=0;
+  if(spd<.25){nm=act||(talk&&!aim?(fem?'ft':'mt')+(1+(A.id+Math.floor(t/7))%3):(fem?'fi':'mi')+(1+(A.id+Math.floor((t+A.id)/14))%4));if(!C[nm])nm='mi1';ph=(t+(act?0:A.id))/C[nm].d;}
+  else{const rel=aim?wr(Math.atan2(A.vx,A.vz)-g.rotation.y):0;let bk=false;if(aim){if(Math.abs(rel)>1.75){bk=true;yaw=wr(rel-Math.PI);}else yaw=rel;yaw=cl(yaw,-1.2,1.2);A.yw=(A.yw||0)+(yaw-(A.yw||0))*(1-Math.exp(-d*10));yaw=A.yw;}
+   if(spd<2.3)nm=bk?'back':aim||armed?'walk':(u.model==='granny'?'old':u.wk||(u.wk=fem?['strut','walk2','walk','strut'][A.id%4]:['walk','walk2','pock','walk','proud','rush'][A.id%6]));
+   else nm=spd<4.9?'jog':'run';
+   if(u.model==='granny'&&nm!=='old')amp=.75;
+   const c=C[nm],v=c.v*u.hipY/c.h,r=cl(spd/v,.55,nm==='run'?1.45:1.5);if(spd/v>r)amp*=Math.min(1.22,1+(spd/v-r)*.5);
+   A.ph+=d/c.d*r*(bk&&nm!=='back'?-1:1);A.ph-=Math.floor(A.ph);ph=A.ph;}
+  u.key=nm;u.inT=.24;put(u,C[nm],ph,0,13,amp);
+  if(u.model==='granny'&&nm==='old'){u.root.quaternion.slerp(ID,.45);u.torso.quaternion.slerp(ID,.5);u.headG.quaternion.slerp(ID,.4);}else if(nm==='walk'||nm==='walk2')rx(u.headG,-.14);
+  if(yaw)u.root.quaternion.premultiply(qa.setFromAxisAngle(UP,yaw));
+  else if(spd>1){const ln=cl(-A.yr*spd*.012,-.2,.2);u.root.quaternion.premultiply(qa.setFromAxisAngle(AZ,ln));}
+  if(u.dip>0){u.dip=Math.max(0,u.dip-d*3.2);crouch(u,Math.sin(Math.min(1,u.dip)*Math.PI)*.45);}
+  gunRest(u);
+  if(u.rel!=null){// перезарядка: рука достаёт новый магазин с пояса
+   const q=u.rel,G=GUNI[u.gk]||GUNI.pistol;upright(u,-.12,.1,.85);u.key+='r';const lg=long;hv.set(lg?-.17:-.1,lg?-.2:-.12,lg?.2:.36);fv.set(.28,.3,.9);
+   let w;if(u.gk==='shotgun'){w=.5-.5*Math.cos(q*Math.PI*2*3);sv.set(.12,-.5,.16);}else{w=q<.18?0:q<.45?st((q-.18)/.27):q<.75?1-st((q-.45)/.3):0;sv.set(.2,-.6,.05);}
+   hold(u,hv,fv,-.35,q>.86||q<.08?G.sup:G.mag||G.sup,sv,w);headTo(u,-.05,.35,.8);}
+  else if(u.thr!=null&&u.thr<1){// бросок гранаты
+   const q=u.thr;u.key+='t';upright(u,q<.3?-.5:-.5+st((q-.3)/.35)*.95,q<.3?-.12:.18*st((q-.3)/.3),.9);tq.copy(u.root.quaternion).multiply(u.torso.quaternion).invert();mid.copy(u.armL.position);
+   if(q<.3)hv.set(-.16,.3,-.18);else{const e=st((q-.3)/.28),e2=st((q-.58)/.4);hv.set(-.16+e*.12+e2*.18,.3-e*.12-e2*.6,-.18+e*.72-e2*.25);}
+   T1.copy(hv).applyQuaternion(tq).add(mid);pl.set(-.8,-.5,-.2).applyQuaternion(tq);reach(u,'L',T1,pl,0);headTo(u,0,0,.8);}
+  else if(aim&&u.gk==='grenade'){upright(u,-.45,-.04,.9);u.key+='g';tq.copy(u.root.quaternion).multiply(u.torso.quaternion).invert();T1.set(-.17,.22,-.12).applyQuaternion(tq).add(u.armL.position);pl.set(-.8,-.5,-.2).applyQuaternion(tq);reach(u,'L',T1,pl,0);T2.set(-.02,.02,.5).applyQuaternion(tq).add(u.armR.position);pl.set(.6,-1,0).applyQuaternion(tq);reach(u,'R',T2,pl,0);headTo(u,0,-(u.ap||0),.85);}
+  else if(aim){u.key+='a';u.inT=.16;const p=cl(u.ap||0,-.7,.7),bl=long?-.42:-.05,sw=Math.sin(t*1.7)*.006,rc=A.rc;if(spd<.25){u.root.quaternion.premultiply(qa.setFromAxisAngle(UP,bl*.8));crouch(u,.13);}
+   upright(u,bl,.1-p*.55-rc*.05,.92);const G=GUNI[u.gk]||GUNI.pistol;const cp=Math.cos(p),sp=Math.sin(p),y=(long?-.07:.03)+sw,z=(u.gk==='shotgun'?.21:long?.27:.5)-rc*.045;hv.set(long?-.085:-.015,y*cp+z*sp,z*cp-y*sp);const pe=p+rc*(long?.07:.16);fv.set(0,Math.sin(pe),Math.cos(pe));
+   hold(u,hv,fv,0,G.sup);headTo(u,long?-.04:0,.04-p,.88);if(long)u.headG.quaternion.multiply(qa.setFromAxisAngle(AZ,.13));}
+  else if(long){u.key+='l';const run=spd>2.3,b=spd>.25?Math.sin(ph*Math.PI*4)*.018*(run?1.6:1):Math.sin(t*1.6)*.005;hv.set(-.13,(run?-.3:-.38)+b,.24);fv.set(.62,run?.12:-.42,.5);if(spd<.25)upright(u,0,.03,.4);const G=GUNI[u.gk];hold(u,hv,fv,.1,G.sup);}
+  else if(armed){rx(u.elbL,-.12);}
+  pivots(u);}
+ function guard(g,pn,s,t){// боксёрская стойка и удары
+  const u=g.userData,A=u.an;if(!A||!u.mo)return;const still=!/^(walk|jog|run|back|old|strut|proud|pock|rush)/.test(u.key);u.fist=1;u.inT=.13;let c,ph;
+  if(pn){c=C[pn===1?(A.id++&1?'jab2':'jab'):(A.id&1?'cross2':'cross')];if(A.pc&&A.ps===s)c=A.pc;A.pc=c;A.ps=s;ph=.18+(t-s)/c.d;u.key=u.key+'p'+s;}else{c=C.bg;ph=t/c.d;u.key+='b';}
+  const yw=u.root.quaternion.clone();put(u,c,ph,still?0:1,still?13:3);if(!still)u.root.quaternion.copy(yw);put(u,c,ph,9,13);if(!still){qa.copy(u.torso.quaternion);u.torso.quaternion.slerp(qb.copy(yw).invert().multiply(qa),.6);}pivots(u);}
+ function hit(u,k){rx(u.torso,-.32*k);u.torso.quaternion.multiply(qb.setFromAxisAngle(UP,.25*k));rx(u.headG,-.3*k);if(u.mo){crouch(u,.18*k);pivots(u);}}
+ // сглаживание: новая поза не включается рывком, а вытекает из старой
+  function smooth(u){if(!u.fr)return;u.fr=0;const n=now;let S=u.S;if(!S)S=u.S={o:[],l:[],t:9,T:.2,key:'',n:-9,p:new THREE.Vector3(),lp:new THREE.Vector3(),tp:new THREE.Vector3(),lt:new THREE.Vector3(),y:0,ly:0};
+  const dl=n-S.n,ok=S.o.length&&dl<.35&&dl>=0;let ch=u.key!==S.key;if(!S.o.length)for(let i=0;i<13;i++){S.o.push(new THREE.Quaternion());S.l.push(new THREE.Quaternion());}
+  if(ok&&!ch)for(let i=0;i<13;i++){const o=B(u,i).quaternion,l=S.r&&S.r[i];if(l&&Math.abs(o.dot(l))<.92){ch=true;break;}}
+  S.t+=dl;if(!ok)S.t=9;else if(ch){S.t=dl;S.T=u.inT||.22;for(let i=0;i<13;i++){const o=S.o[i].copy(S.l[i]).multiply(qi.copy(B(u,i).quaternion).invert());if(o.w<0)o.set(-o.x,-o.y,-o.z,-o.w);}S.p.copy(S.lp).sub(u.root.position);S.tp.copy(S.lt).sub(u.torso.position);S.yo=1;}
+  S.key=u.key;S.n=n;if(!S.r){S.r=[];for(let i=0;i<13;i++)S.r.push(new THREE.Quaternion());}
+  const x=S.t/S.T,w=x>=1?0:(1-x)*(1-x)*(1+2*x);S.w=w;
+  for(let i=0;i<13;i++){const o=B(u,i).quaternion;S.r[i].copy(o);if(w)o.premultiply(qa.copy(ID).slerp(S.o[i],w));S.l[i].copy(o);}
+  if(w){u.root.position.addScaledVector(S.p,w);u.torso.position.addScaledVector(S.tp,w);}S.lp.copy(u.root.position);S.lt.copy(u.torso.position);S.nw=1;}
+ // самая низкая точка стоп стоит на земле
+ function lift(u){let lo=9;for(const s of 'LR'){const L=u['leg'+s],F=u.B['foot'+s],ha=u.hipY-u.l1-u.l2;v1.copy(L.position);v2.set(0,-u.l1,0).applyQuaternion(L.quaternion);v1.add(v2);qa.copy(L.quaternion).multiply(u['knee'+s].quaternion);v2.set(0,-u.l2,0).applyQuaternion(qa);v1.add(v2);qa.multiply(F.quaternion);
+   for(const z of [.15,-.06]){v3.set(0,-ha,z).applyQuaternion(qa).add(v1).applyQuaternion(u.root.quaternion);if(v3.y<lo)lo=v3.y;}}return -(lo+u.root.position.y)+(u.air||0);}
+ return {C,human,guard,reset,crouch,hit,smooth,lift,pivots,rx,reach,phone,gunRest,put};})();
+function poseJump(g,vy){const u=g.userData,k=vy>0?1:.6;if(!ANM||!u.mo)return;u.key=vy>0?'j1':'j2';u.inT=.2;const Q=(o,x,z)=>o.rotation.set(x,0,z||0);Q(u.legL,-1.0*k);Q(u.kneeL,1.45*k);Q(u.legR,vy>0?.35:-.25);Q(u.kneeR,vy>0?.75:.55);Q(u.B.footL,.35);Q(u.B.footR,.5);u.air=0;u.hof.set(0,0,0);
+ if(!player.aiming){Q(u.armL,vy>0?.35:-.3,-.55);Q(u.armR,vy>0?-1.0:-.4,.6);Q(u.elbL,-.9);Q(u.elbR,-1.0);if(u.gun.visible)ANM.gunRest(u);}ANM.pivots(u);u.jmp=1;}
 
 const SKIN=['#f6cfb0','#ecb98f','#cf9468','#9c6440','#ffe0c8','#7a4a2c'],HAIR=['#3b2a1a','#111','#a0522d','#e8c37a','#777','#a8481c'];
 const SHIRT=['#ef476f','#118ab2','#06d6a0','#ffd166','#2a6f97','#8338ec','#3a86ff','#fb5607','#adb5bd','#fff','#2b9348'],PANTS=['#22223b','#4a4e69','#3d405b','#6b705c','#1d3557','#5e503f'];
@@ -1858,11 +1967,11 @@ function bulletHole(x,y,z,dir){const m=holes.length>=50?holes.shift():new THREE.
   puff(x-Math.sin(dir)*0.2,y,z-Math.cos(dir)*0.2,'#bdb7ab',.45,.5,.5,.6);sparks(x-Math.sin(dir)*0.1,y-0.2,z-Math.cos(dir)*0.1,2);noise(.03,3200,.05);}
 function hitFx(x,y,z){for(let i=0;i<6;i++)puff(x+rnd(-.2,.2),y+rnd(-.2,.25),z+rnd(-.2,.2),pick(['#ffffff','#ffd166','#fff3a0']),.3,.28,rnd(1,3),.95);
   const cr=$('cross');cr.classList.add('hit');clearTimeout(cr._ht);cr._ht=setTimeout(()=>cr.classList.remove('hit'),120);noise(.05,320,.25);}
-const NADES=[],nadeG=new THREE.SphereGeometry(.13,10,8),nadeM=M('#3f5a2c'),nadeEM=new THREE.MeshBasicMaterial({color:'#ff3b30'});
+const NADES=[],nadeG=GUNG.grenade.clone().rotateX(-Math.PI/2).scale(1.5,1.5,1.5),nadeM=GUNM.grenade,nadeEM=nadeM.map(m=>{m=m.clone();m.emissive=new THREE.Color('#ff3b30');m.emissiveIntensity=.55;return m;});
 function enemyNade(p,T){const P=p.g.position;const m=new THREE.Mesh(nadeG,nadeEM);m.position.set(P.x,P.y+1.6,P.z);scene.add(m);const tf=1.15,tx=T.x+rnd(-1.5,1.5),tz=T.z+rnd(-1.5,1.5);
   NADES.push({m,vx:(tx-P.x)/tf,vz:(tz-P.z)/tf,vy:(0.5*18*tf*tf-1.5)/tf,t:0,fuse:1.9,by:false});p.punchT=now+0.3;npcSay(p,'crow');if(d2(P,WP)<30&&now>(player.nadeWarnT||0)){player.nadeWarnT=now+6;toast('Граната! Отбегай!');}}
 function throwNade(from){const m=new THREE.Mesh(nadeG,nadeM);m.position.copy(from);m.castShadow=true;scene.add(m);const pw=clamp(0.38-player.pitch*0.8,0.1,0.9);const sp=14;
-  NADES.push({m,vx:Math.sin(player.yaw)*sp*Math.cos(pw),vz:Math.cos(player.yaw)*sp*Math.cos(pw),vy:sp*Math.sin(pw)+2,t:0});player.punchT=now+0.25;beep(320,.08,'triangle',.05);}
+  NADES.push({m,vx:Math.sin(player.yaw)*sp*Math.cos(pw),vz:Math.cos(player.yaw)*sp*Math.cos(pw),vy:sp*Math.sin(pw)+2,t:0});player.thrS=now;beep(320,.08,'triangle',.05);}
 function explode(x,y,z,R,byPlayer){const P=new V3(x,y,z);
   for(let i=0;i<16;i++)puff(x+rnd(-1.2,1.2),y+rnd(0.2,1.6),z+rnd(-1.2,1.2),pick(['#ff7b00','#ffd166','#ff4d00','#fff3a0']),rnd(1.4,2.6),0.55,rnd(1,4),1);
   for(let i=0;i<10;i++)puff(x+rnd(-1.5,1.5),y+1,z+rnd(-1.5,1.5),pick(['#222','#3a3a3a','#555']),rnd(1.8,2.8),rnd(1.8,2.8),rnd(1.5,3),0.7);
@@ -1900,7 +2009,7 @@ function updGunFx(){updNades();if(state==='play')updRaid();if(now>muzT&&muzL.int
   if(player.relT&&now>=player.relT){const w=player.relW;player.mag[w]=Math.min(MAG[w],player.ammo[w]||0);player.relT=0;beep(520,.05,'square',.07);noise(.06,1900,.14);}
   const rl=$('rel');if(player.relT){rl.classList.remove('hide');rl.firstChild.style.width=((now-player.relS)/(player.relT-player.relS)*100).toFixed(0)+'%';}else rl.classList.add('hide');}
 function playerShoot(){const w=WEAP[player.cur];if(now<player.nextShot||player.car)return;
-  if(w.melee){player.nextShot=now+w.rate;player.g.rotation.y=player.yaw;player.aimT=now+0.6;const from=ppos.clone();from.y=ppos.y+1.4;player.punchT=now+0.2;player.punchSide=!player.punchSide;const t=findTarget(from,player.yaw,w.range+(player.aiming?0.6:0),player.aiming?0.6:0.9);if(t){sfx.punch();damage(t,w.dmg,true);hitFx(t.g.position.x,1.5,t.g.position.z);t.g.position.x+=Math.sin(player.yaw)*0.6;t.g.position.z+=Math.cos(player.yaw)*0.6;}return;}
+  if(w.melee){player.nextShot=now+w.rate;player.g.rotation.y=player.yaw;player.aimT=now+0.6;const from=ppos.clone();from.y=ppos.y+1.4;player.punchT=now+0.36;player.punchS=now;player.punchSide=!player.punchSide;const t=findTarget(from,player.yaw,w.range+(player.aiming?0.6:0),player.aiming?0.6:0.9);if(t){sfx.punch();damage(t,w.dmg,true);hitFx(t.g.position.x,1.5,t.g.position.z);t.g.position.x+=Math.sin(player.yaw)*0.6;t.g.position.z+=Math.cos(player.yaw)*0.6;}return;}
   if(player.relT)return;
   const tot=player.ammo[player.cur]||0,mg=magOf(player.cur);
   if(!(mg>0)){if(tot>0)startReload();else if(now-(player.noAmmoT||0)>1){toast('Нет патронов! Купи в «Пушках Пита»');player.noAmmoT=now;}return;}
@@ -1913,7 +2022,7 @@ function playerShoot(){const w=WEAP[player.cur];if(now<player.nextShot||player.c
   const K=RECOIL[player.cur];const moving=(player.aSpd||0)>1;const aimK=(rmb||isTouch)?0.6:1;
   const spread=K.base*(1+(player.heat||0)*2.2)*(moving?1.7:1)*aimK;
   player.heat=Math.min(1,(player.heat||0)+K.heat);player.kick=(player.kick||0)+K.kick;player.yaw+=rnd(-1,1)*K.kick*0.25;
-  const fy=camAimDir(from);const muzzle=new V3(from.x+Math.sin(fy)*0.75+Math.cos(fy)*0.25,ppos.y+1.45,from.z+Math.cos(fy)*0.75-Math.sin(fy)*0.25);
+  const fy=camAimDir(from);const muzzle=gunMuz(player.g.userData,new V3());if(player.g.userData.an)player.g.userData.an.rc=1;
   muz.position.copy(muzzle);muz.scale.setScalar(player.cur==='shotgun'?1.3:rnd(.6,.9));muz.material.rotation=rnd(0,6.28);muz.visible=true;muzL.position.copy(muzzle);muzL.intensity=player.cur==='shotgun'?3:2;muzT=now+0.05;
   {const sh=new THREE.Mesh(shellG,shellM);sh.position.set(muzzle.x-Math.sin(fy)*0.4,muzzle.y,muzzle.z-Math.cos(fy)*0.4);sh.rotation.order='YXZ';scene.add(sh);
    DEB.push({m:sh,v:new V3(Math.cos(fy)*rnd(2,3),rnd(2,3.5),-Math.sin(fy)*rnd(2,3)),w:new V3(rnd(-15,15),rnd(-5,5),rnd(-15,15)),rad:.02,t:4,small:1,snd:1});if(DEB.filter(d=>d.small).length>30){const k=DEB.findIndex(d=>d.small);scene.remove(DEB[k].m);DEB.splice(k,1);}}
@@ -1926,7 +2035,7 @@ function playerShoot(){const w=WEAP[player.cur];if(now<player.nextShot||player.c
     if(t&&tD<=L+0.6&&tD<=cD+0.3){const e=t.g.position.clone();e.y=t.g.position.y+1.3;tracer(muzzle,e);damage(t,w.dmg,true);hitFx(e.x,e.y,e.z);t.g.position.x+=sd*0.12;t.g.position.z+=cd*0.12;}
     else if(car){const x=from.x+sd*(cD-0.9),z=from.z+cd*(cD-0.9),y=clamp(hy,0.4,1.4);tracer(muzzle,new V3(x,y,z));sparks(x,y,z,3);noise(.04,2600,.14);carImpact(car,5+w.dmg*0.18,x,z);}
     else{const x=from.x+sd*L,z=from.z+cd*L;tracer(muzzle,new V3(x,hy,z));if(wall)bulletHole(x,hy,z,dir);else puff(x,0.2,z,'#c8bfa8',.5,.5,.6,.5);}}}
-function npcShoot(p,tgtPos,hitChance,dmg,onHit){const a=p.g.position.clone();a.y=1.45;const b=tgtPos.clone();b.y=1.2;if(Math.random()>hitChance){b.x+=rnd(-2,2);b.z+=rnd(-2,2);}else onHit();tracer(a,b);const v=clamp(1-d2(a,ppos)/80,0.05,1);sfx.gun(v*0.6);p.aimT=now+0.5;}
+function npcShoot(p,tgtPos,hitChance,dmg,onHit){const a=p.g.position.clone();a.y=1.45;if(p.g.userData.gun.visible){gunMuz(p.g.userData,a);if(p.g.userData.an)p.g.userData.an.rc=1;}const b=tgtPos.clone();b.y=1.2;if(Math.random()>hitChance){b.x+=rnd(-2,2);b.z+=rnd(-2,2);}else onHit();tracer(a,b);const v=clamp(1-d2(a,ppos)/80,0.05,1);sfx.gun(v*0.6);p.aimT=now+0.5;}
 
 // ---------- ENTER / EXIT CAR ----------
 let allies=[];
@@ -1950,12 +2059,17 @@ function exitCar(animate){const c=player.car;if(!c)return;const h=c.heading;cons
 // ---------- NPC UPDATE ----------
 function moveTo(p,tx,tz,spd){const P=p.g.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<0.05){p.spd=0;return d;}const s=Math.min(spd*dt,d);const x0=P.x,z0=P.z;P.x+=dx/d*s;P.z+=dz/d*s;const ry=Math.atan2(dx,dz);p.g.rotation.y+=wrapA(ry-p.g.rotation.y)*Math.min(1,dt*10);pushOut(P,0.4);
   const mv=dt>0?Math.hypot(P.x-x0,P.z-z0)/dt:spd;p.aSpd=(p.aSpd==null?mv:p.aSpd+(mv-p.aSpd)*Math.min(1,dt*10));p.spd=p.aSpd<0.4?0:Math.min(spd,p.aSpd);return d;}
+const FEMM={ftee:1,fshirt:1,granny:1};
+// падение: подгибаются колени, тело падает с ускорением и чуть подпрыгивает
+function fallPose(g,t,dir){const u=g.userData,q=Math.min(1,t/.72);g.rotation.x=dir*Math.PI/2*(q<1?q*q*(1.4*q-.4*q*q):1-Math.max(0,Math.sin((t-.72)*14))*.05*Math.exp(-(t-.72)*7));
+  if(t<.5){const k=Math.sin(Math.min(1,t/.5)*Math.PI*.75);animOld(g,0,0,false,false);u.key='f1';u.inT=.12;u.legL.rotation.x=-.7*k;u.kneeL.rotation.x=1.5*k;u.legR.rotation.x=-.5*k;u.kneeR.rotation.x=1.2*k;u.torso.rotation.x=.35*k*-dir;u.B.footL.rotation.x=-.8*k;u.B.footR.rotation.x=-.7*k;if(ANM){u.mo=1;u.air=0;u.hof.set(0,0,0);ANM.pivots(u);}u.headG.rotation.x=.4*k*-dir;u.armL.rotation.set(-.7*k,0,-.7*k);u.armR.rotation.set(-.5*k,0,.8*k);u.elbL.rotation.x=u.elbR.rotation.x=-.7*k;}
+  else{poseKO(g);u.key='f2';u.inT=.3;if(dir>0){u.armL.rotation.set(-2.1,0,.5);u.elbL.rotation.x=-1.1;u.armR.rotation.set(-.2,0,.4);u.kneeL.rotation.x=.5;u.headG.rotation.y=.9;}}}
 function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P.x,P.z):curbY(P.x,P.z);
-  if(p.ko){p.koT+=dt;p.g.rotation.x+=(-Math.PI/2-p.g.rotation.x)*Math.min(1,dt*8);poseKO(p.g);P.y=gy+0.25;if(p.icon){p.icon.position.set(P.x,1.4,P.z);p.icon.material.rotation+=dt*3;}
+  if(p.ko){p.koT+=dt;if(p.koF==null||p.koT<dt*1.5)p.koF=Math.random()<.35?1:-1;fallPose(p.g,p.koT,p.koF);P.y=gy+0.2*Math.min(1,p.koT/.75);if(p.icon){p.icon.position.set(P.x,1.4,P.z);p.icon.material.rotation+=dt*3;}
     if(p.koT>7&&!p.keep){if(p.kind==='ped'&&d2(P,ppos)>25){placePed(p,ppos);}else if(p.kind==='cop'||p.kind==='enemy'&&!p.mission)removePerson(p);}return;}
   if(p.lie){p.g.rotation.x+=(-Math.PI/2-p.g.rotation.x)*Math.min(1,dt*(p.lieSpd||4));P.y=gy+0.25*Math.min(1,-p.g.rotation.x/1.4);poseKO(p.g);if(p.lieTalk)faceAnim(p.g.userData,p.t,cut.speaker===p);return;}
   if(p.kneel){if(p.cutGo){const G2=p.cutGo;const d=moveTo(p,G2.x,G2.z,G2.spd||3);animHuman(p.g,p.spd,p.t,false,false);if(d<0.25){p.cutGo=null;if(G2.face)face(p,G2.face.x,G2.face.z);}return;}
-    animHuman(p.g,0,p.t,false,cut.speaker===p);const u=p.g.userData;u.gl=0;u.legL.rotation.x=-1.45;u.kneeL.rotation.x=2.3;u.legR.rotation.x=0.15;u.kneeR.rotation.x=1.9;u.root.position.y=-0.5;u.root.rotation.x=0.25;u.armL.rotation.x=-0.9;u.armR.rotation.x=-0.7;u.elbL.rotation.x=-0.6;u.elbR.rotation.x=-0.8;u.headG.rotation.x=0.45;P.y=gy;return;}
+    animOld(p.g,0,p.t,false,cut.speaker===p);const u=p.g.userData;u.gl=0;u.legL.rotation.x=-1.45;u.kneeL.rotation.x=2.3;u.legR.rotation.x=0.15;u.kneeR.rotation.x=1.9;u.root.position.y=-0.5;u.root.rotation.x=0.25;u.armL.rotation.x=-0.9;u.armR.rotation.x=-0.7;u.elbL.rotation.x=-0.6;u.elbR.rotation.x=-0.8;u.headG.rotation.x=0.45;P.y=gy;return;}
   if(!p.inCar)P.y=gy;
   p.spd=0;let aim=p.aimT>now;
   if(p.icon){p.icon.position.set(P.x,2.75,P.z);}
@@ -1964,9 +2078,9 @@ function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P
   if(cut.active&&p.kind!=='ped'){animHuman(p.g,0,p.t,!!p.cutAim,cut.speaker===p);return;}
   switch(p.kind){
   case 'ped':case 'target':
-    if(p.downT){if(p.downT>now){const u=p.g.userData;p.g.rotation.x+=(Math.PI/2-p.g.rotation.x)*Math.min(1,dt*6);P.y=gy+0.2;animHuman(p.g,0,p.t,false,false);poseKO(p.g);u.armL.rotation.x=u.armR.rotation.x=-2.8;u.armL.rotation.z=0.5;u.armR.rotation.z=-0.5;u.elbL.rotation.x=u.elbR.rotation.x=-1.6+Math.sin(p.t*3)*0.05;u.headG.rotation.y=0;u.legL.rotation.z=0.12;u.legR.rotation.z=-0.12;if(u.eyes){u.eyes[0].scale.y=u.eyes[1].scale.y=1;}return;}else{p.downT=0;p.g.rotation.x=0;p.state='flee';p.timer=5;p.threat=ppos.clone();}}
+    if(p.downT){if(p.downT>now){const u=p.g.userData;p.g.rotation.x+=(Math.PI/2-p.g.rotation.x)*Math.min(1,dt*6);P.y=gy+0.2;poseKO(p.g);u.armL.rotation.x=u.armR.rotation.x=-2.8;u.armL.rotation.z=0.5;u.armR.rotation.z=-0.5;u.elbL.rotation.x=u.elbR.rotation.x=-1.6+Math.sin(p.t*3)*0.05;u.headG.rotation.y=0;u.legL.rotation.z=0.12;u.legR.rotation.z=-0.12;if(u.eyes){u.eyes[0].scale.y=u.eyes[1].scale.y=1;}return;}else{p.downT=0;p.g.rotation.x=0;p.state='flee';p.timer=5;p.threat=ppos.clone();}}
     if(p.kind==='target'&&p.aggro){p.state='flee';p.threat=ppos.clone();p.timer=3;}
-    if(p.state==='calling'){p.timer-=dt;animHuman(p.g,0,p.t,false,true);posePhone(p.g,p.t);face(p,ppos.x,ppos.z);if(p.timer<=0){setIcon(p,null);report(p.rep.sev,p.rep.pos,p.rep.car,p.rep.cid);p.state='flee';p.timer=6;p.threat=p.rep.pos;}return;}
+    if(p.state==='calling'){p.timer-=dt;animHuman(p.g,0,p.t,false,true,'phone');posePhone(p.g,p.t);face(p,ppos.x,ppos.z);if(p.timer<=0){setIcon(p,null);report(p.rep.sev,p.rep.pos,p.rep.car,p.rep.cid);p.state='flee';p.timer=6;p.threat=p.rep.pos;}return;}
     if(p.state==='flee'){p.act=null;p.idleT=0;p.timer-=dt;const dx=P.x-p.threat.x,dz=P.z-p.threat.z,d=Math.hypot(dx,dz)||1;moveTo(p,P.x+dx/d*3,P.z+dz/d*3,4.6);if(p.timer<=0){p.state='walk';placeLater(p);}break;}
     if(p.idleT>0){p.idleT-=dt;if(p.idleT<=0)p.act=null;break;}
     if(p.tgt){const d=moveTo(p,p.tgt.x,p.tgt.z,p.walkSpd||1.5);if(d<0.6){if(Math.random()<0.22&&p.kind==='ped'){p.idleT=rnd(2.5,6);p.act=pick(['phone','look','stretch','phone','wave']);}if(Math.random()<0.12){const [sx,sz]=CORN[p.ci];const ax=Math.random()<.5;const nbx=p.bx+(ax?sx:0),nbz=p.bz+(ax?0:sz);
@@ -2003,15 +2117,16 @@ function updPerson(p){const P=p.g.position;p.t+=dt;const gy=offCity(P)?groundY(P
     p.hp=Math.min(p.max,p.hp+dt*6);break;}
   case 'friend':face(p,ppos.x,ppos.z);break;
   case 'clerk':if(d2(P,ppos)<9)p.g.rotation.y+=wrapA(Math.atan2(ppos.x-P.x,ppos.z-P.z)-p.g.rotation.y)*Math.min(1,dt*5);
-    if(p.scared){animHuman(p.g,0,p.t,false,false);p.g.userData.armL.rotation.x=p.g.userData.armR.rotation.x=-2.9+Math.sin(p.t*14)*0.12;return;}
-    if(p.calling){animHuman(p.g,0,p.t,false,true);posePhone(p.g,p.t);return;}
-    if(p.reach){animHuman(p.g,0,p.t,false,false);p.g.userData.armR.rotation.x=-1.4;p.g.userData.armR.rotation.z=-0.6;return;}break;
+    if(p.scared){animOld(p.g,0,p.t,false,false);p.g.userData.armL.rotation.x=p.g.userData.armR.rotation.x=-2.9+Math.sin(p.t*14)*0.12;return;}
+    if(p.calling){animHuman(p.g,0,p.t,false,true,'phone');posePhone(p.g,p.t);return;}
+    if(p.reach){animOld(p.g,0,p.t,false,false);p.g.userData.armR.rotation.x=-1.4;p.g.userData.armR.rotation.z=-0.6;return;}break;
   }
   const u=p.g.userData;u.gun.visible=p.kind==='cop'||p.kind==='enemy'||(p.kind==='ally'&&save.story>=4);
-  if(p.state!=='calling')animHuman(p.g,p.spd,p.t,aim,cut.speaker===p);
-  if(p.act&&p.spd<0.1&&p.kind==='ped'){if(p.act==='phone')posePhone(p.g,p.t);else if(p.act==='look')poseLook(p.g,p.t);else if(p.act==='stretch')poseStretch(p.g,p.t);else if(p.act==='wave')poseWave(p.g,p.t);}
+  if(p.kind==='enemy'&&!p.gset){p.gset=1;setGun(u,p.boss?'shotgun':Math.random()<.4?'smg':'pistol');}
+  const act=p.act&&p.spd<.1&&p.kind==='ped'?p.act==='phone'?'phone':p.act==='stretch'?'str':p.act==='look'?'nerv':FEMM[u.model]?'wavef':'wave':null;
+  if(p.state!=='calling')animHuman(p.g,p.spd,p.t,aim,cut.speaker===p,act);if(act==='phone')posePhone(p.g,p.t);
   if(p.hitT&&now-p.hitT<0.3){poseHit(p.g,1-(now-p.hitT)/0.3);}
-  if(p.crouch&&p.kind==='enemy'&&p.spd<0.5){u.legL.rotation.x=u.legR.rotation.x=-1.1;u.kneeL.rotation.x=u.kneeR.rotation.x=1.9;u.root.position.y=-0.36;u.root.rotation.x=0.25;}}
+  if(p.crouch&&p.kind==='enemy'&&p.spd<0.5)ANM.crouch(u,.85);}
 
 function updTrafficCar(c){const tg=c.phase==='turn'?c.wp2:c.wp;const P=c.g.position;
   if(d2(P,tg)<3.2){if(c.phase==='turn')c.phase='seg';else trafficNext(c);}
@@ -2277,7 +2392,7 @@ function loadData(){try{const d=JSON.parse(localStorage.getItem(SKEY));return d&
 
 // ---------- RESPAWN ----------
 let busyRespawn=false;
-async function respawn(kind){if(busyRespawn)return;busyRespawn=true;if(kind!=='hosp'&&!player.car){animHuman(player.g,0,0,false,false);poseHandsUp(player.g,0);for(const p of people)if(p.kind==='cop'&&!p.ko){face(p,ppos.x,ppos.z);p.aimT=now+3;}}failMission(kind==='hosp'?'Макс потерял сознание':'Макса поймала полиция');
+async function respawn(kind){if(busyRespawn)return;busyRespawn=true;if(kind!=='hosp'&&!player.car){animOld(player.g,0,0,false,false);poseHandsUp(player.g,0);for(const p of people)if(p.kind==='cop'&&!p.ko){face(p,ppos.x,ppos.z);p.aimT=now+3;}}failMission(kind==='hosp'?'Макс потерял сознание':'Макса поймала полиция');
   sfx.bad();big(kind==='hosp'?'Ты в отключке':'АРЕСТОВАН!',kind==='hosp'?'Врачи уже едут…':'Руки вверх! Полиция забирает часть денег…',2.6);
   await waitReal(1.6);fade(1);await waitReal(0.8);
   if(player.car)exitCar();player.anim=null;engineStop();const lost=Math.min(player.money,kind==='hosp'?100:Math.round(player.money*0.1)+50);give(-lost);
@@ -2763,7 +2878,7 @@ function poseAct(p){const u=p.g.userData,a=p.pact,t=now-a.t0,k=a.k;
 // clerk + prank actor update; returns true if handled
 function prankPerson(p){if(p.prankFn){p.prankFn(p);return true;}if(!p.pact)return false;if(p.kind==='clerk'&&p.pact.k!=='faint'){const P=p.g.position;p.g.rotation.y+=wrapA(Math.atan2(ppos.x-P.x,ppos.z-P.z)-p.g.rotation.y)*Math.min(1,dt*5);}
   if(now>p.pact.end){if(p.pact.k==='faint'){p.g.rotation.x=0;p.g.position.y=0;setIcon(p,null);}dropProps(p);p.pact=null;return false;}
-  if(p.pact.k!=='faint')animHuman(p.g,0,p.t,false,p.pact.talk&&now<p.pact.talk);poseAct(p);return true;}
+  if(p.pact.k!=='faint')animOld(p.g,0,p.t,false,p.pact.talk&&now<p.pact.talk);poseAct(p);return true;}
 function prEv(dt2,fn){if(PR)PR.ev.push({t:now+dt2,fn});}
 function prAt(I,dx,dz){return new V3(I.spot.x+dx,0,I.spot.z+dz);}
 function prankStart(id,I){prankEnd();const C=I.clerk;PR={id,I,C,ev:[],actors:[],t0:now,did:{}};
@@ -2778,23 +2893,23 @@ const prSetup={
   throw:R=>prEv(3.2,()=>{prAct(R.C,'throw',0.9);prHold(R.C,'loaf');bark('cashier','Вот тебе батон!');prEv(0.4,()=>{dropProps(R.C);const from=handPos(R.C);const to=ppos.clone();to.y=1.55;prFly('loaf',from,to,0.45,1.2,()=>{sfx.punch();hurtFlash();player.hitT=now;for(let i=0;i<6;i++)puff(ppos.x+rnd(-.3,.3),1.5,ppos.z+rnd(-.3,.3),'#e9c46a',0.25,0.5,rnd(-1,1),1);});prEv(1.3,()=>bark('cashier','Ладно, ладно, сдаюсь!'));});}),
   granny:R=>{const q=prAt(R.I,1.4,1.6);const g=addPerson('actor',{m:'granny',shirt:'#c77dff',pants:'#5a189a',skin:'#f6cfb0',hair:'#dddddd',hs:0},q.x,q.z);pushOut(g.g.position,0.4);g.g.scale.setScalar(0.9);prHold(g,'purse');g.home=g.g.position.clone();g.st='queue';g.hits=0;R.actors.push(g);
     g.prankFn=p=>{const P=p.g.position,u=p.g.userData;const d=d2(P,ppos);
-      if(p.st==='queue'){face(p,ppos.x,ppos.z);animHuman(p.g,0,p.t,false,p.talkT>now);u.armR.rotation.x=-0.25;u.elbR.rotation.x=-1.3;u.root.rotation.x=0.18;if(now-R.t0>2.6&&!p.said){p.said=1;p.talkT=now+2.5;bark('granny','Молодой человек, тут вообще-то очередь!');}if(now-R.t0>5.5&&p.hits<3)p.st='go';}
-      else if(p.st==='go'){moveTo(p,ppos.x,ppos.z,2.4);animHuman(p.g,p.spd,p.t,false,false);u.root.rotation.x=0.2;if(d<1.1){p.st='hit';p.hitT0=now;p.nextHit=now+0.25;bark('granny','Вот тебе, хулиган! Вот тебе!');}}
-      else if(p.st==='hit'){face(p,ppos.x,ppos.z);animHuman(p.g,0,p.t,false,true);p.pact={k:'swing',t0:p.hitT0,end:1e9};poseAct(p);p.pact=null;if(d>1.6)p.st='go';
+      if(p.st==='queue'){face(p,ppos.x,ppos.z);animOld(p.g,0,p.t,false,p.talkT>now);u.armR.rotation.x=-0.25;u.elbR.rotation.x=-1.3;u.root.rotation.x=0.18;if(now-R.t0>2.6&&!p.said){p.said=1;p.talkT=now+2.5;bark('granny','Молодой человек, тут вообще-то очередь!');}if(now-R.t0>5.5&&p.hits<3)p.st='go';}
+      else if(p.st==='go'){moveTo(p,ppos.x,ppos.z,2.4);animHuman(p.g,p.spd,p.t,false,false);if(d<1.1){p.st='hit';p.hitT0=now;p.nextHit=now+0.25;bark('granny','Вот тебе, хулиган! Вот тебе!');}}
+      else if(p.st==='hit'){face(p,ppos.x,ppos.z);animOld(p.g,0,p.t,false,true);p.pact={k:'swing',t0:p.hitT0,end:1e9};poseAct(p);p.pact=null;if(d>1.6)p.st='go';
         if(now>p.nextHit){p.nextHit=now+0.45;p.hits++;sfx.punch();player.hitT=now;hurtFlash();if(!ADM.god)player.hp=Math.max(1,player.hp-2);puff(ppos.x,1.4,ppos.z,'#ffffff',0.5,0.15,0,0.9);if(p.hits===2)bark('max','Ай! Бабушка, больно!');}
         if(p.hits>=4){p.st='back';}}
-      else if(p.st==='back'){const dd=moveTo(p,p.home.x,p.home.z,1.6);animHuman(p.g,p.spd,p.t,false,false);u.root.rotation.x=0.2;if(dd<0.2){p.st='queue';p.said=1;}}};},
+      else if(p.st==='back'){const dd=moveTo(p,p.home.x,p.home.z,1.6);animHuman(p.g,p.spd,p.t,false,false);if(dd<0.2){p.st='queue';p.said=1;}}};},
   buyer:R=>{const q=prAt(R.I,-2.8,1.2);const b=addPerson('actor',{m:'tee',shirt:'#90e0ef',pants:'#023e8a',skin:'#e0ac69',hair:'#5c3d2e',hs:1},q.x,q.z);pushOut(b.g.position,0.4);b.g.rotation.y=-Math.PI/2;prHold(b,'chips');b.st='browse';R.actors.push(b);
     b.prankFn=p=>{const u=p.g.userData;
-      if(p.st==='browse'){animHuman(p.g,0,p.t,false,p.talkT>now);p.pact={k:'browse',t0:R.t0,end:1e9};poseAct(p);p.pact=null;if(now-R.t0>3.5&&!p.said){p.said=1;p.talkT=now+2.5;bark('buyer','Хм, с паприкой или с сыром…');}if(Math.random()<dt*0.4&&p.props[0])p.props[0].material=pM(pick(['#e63946','#ffb703','#3a86ff','#06d6a0']));if(RB&&RB.done||!RB&&now-R.t0>4)p.st='pay';}
-      else if(p.st==='pay'){const t=R.I.spot;const dd=moveTo(p,t.x+0.6,t.z,1.6);animHuman(p.g,p.spd,p.t,false,p.talkT>now);u.armR.rotation.x=-1.2;u.elbR.rotation.x=-0.6;if(dd<0.3){face(p,R.C.g.position.x,R.C.g.position.z);if(!p.paid){p.paid=1;p.talkT=now+2.5;bark('buyer','Мне вот эти чипсы, пожалуйста.');}}}};},
+      if(p.st==='browse'){animOld(p.g,0,p.t,false,p.talkT>now);p.pact={k:'browse',t0:R.t0,end:1e9};poseAct(p);p.pact=null;if(now-R.t0>3.5&&!p.said){p.said=1;p.talkT=now+2.5;bark('buyer','Хм, с паприкой или с сыром…');}if(Math.random()<dt*0.4&&p.props[0])p.props[0].material=pM(pick(['#e63946','#ffb703','#3a86ff','#06d6a0']));if(RB&&RB.done||!RB&&now-R.t0>4)p.st='pay';}
+      else if(p.st==='pay'){const t=R.I.spot;const dd=moveTo(p,t.x+0.6,t.z,1.6);animOld(p.g,p.spd,p.t,false,p.talkT>now);u.armR.rotation.x=-1.2;u.elbR.rotation.x=-0.6;if(dd<0.3){face(p,R.C.g.position.x,R.C.g.position.z);if(!p.paid){p.paid=1;p.talkT=now+2.5;bark('buyer','Мне вот эти чипсы, пожалуйста.');}}}};},
   guard:R=>{const ex=R.I.exit;const cx=ex.x+2.3,cz=ex.z-0.6;const ch=mkProp('chair');ch.position.set(cx,0,cz);ch.rotation.y=Math.PI;scene.add(ch);R.chair=ch;
     const gd=addPerson('actor',{m:'work',peak:1,shirt:'#343a40',pants:'#212529',skin:'#c68642',hair:'#111',hat:'#212529'},cx,cz);gd.g.rotation.y=Math.PI;gd.st='sleep';R.actors.push(gd);const zt=iconTex('Z',null,'#ffffff');setIcon(gd,zt);gd.zt=zt;
     gd.prankFn=p=>{const P=p.g.position,u=p.g.userData;if(p.icon){p.icon.position.set(P.x+0.25,1.9+((now*0.6)%1)*0.5,P.z);p.icon.material.opacity=1-((now*0.6)%1);}
-      if(p.st==='sleep'){animHuman(p.g,0,p.t,false,false);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;if(Math.random()<dt*0.25)noise(.4,180,.04);if(RB&&RB.done&&RB.id===R.id&&d2(ppos,P)<5){p.st='wake';p.w0=now;setIcon(p,TEX.alert);bark('guard','А? Что? Стоять!');}}
-      else if(p.st==='wake'){face(p,ppos.x,ppos.z);animHuman(p.g,0,p.t,false,true);p.pact={k:'wake',t0:p.w0,end:1e9};poseAct(p);p.pact=null;if(now-p.w0>2.4){p.st='back';p.w0=now;bark('guard','Хр-р-р… пять минуточек…');setIcon(p,p.zt);p.g.rotation.y=Math.PI;}}
-      else if(p.st==='back'){animHuman(p.g,0,p.t,false,true);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;if(now-p.w0>2.5)p.st='zz';}
-      else {animHuman(p.g,0,p.t,false,false);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;}};}
+      if(p.st==='sleep'){animOld(p.g,0,p.t,false,false);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;if(Math.random()<dt*0.25)noise(.4,180,.04);if(RB&&RB.done&&RB.id===R.id&&d2(ppos,P)<5){p.st='wake';p.w0=now;setIcon(p,TEX.alert);bark('guard','А? Что? Стоять!');}}
+      else if(p.st==='wake'){face(p,ppos.x,ppos.z);animOld(p.g,0,p.t,false,true);p.pact={k:'wake',t0:p.w0,end:1e9};poseAct(p);p.pact=null;if(now-p.w0>2.4){p.st='back';p.w0=now;bark('guard','Хр-р-р… пять минуточек…');setIcon(p,p.zt);p.g.rotation.y=Math.PI;}}
+      else if(p.st==='back'){animOld(p.g,0,p.t,false,true);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;if(now-p.w0>2.5)p.st='zz';}
+      else {animOld(p.g,0,p.t,false,false);p.pact={k:'sleep',t0:0,end:1e9};poseAct(p);p.pact=null;}};}
 };
 function prankEnd(){if(!PR)return;for(const a of PR.actors)removePerson(a);if(PR.chair)scene.remove(PR.chair);if(PR.C){if(PR.C.pact&&PR.C.pact.k==='faint'){PR.C.g.rotation.x=0;PR.C.g.position.y=0;setIcon(PR.C,null);}dropProps(PR.C);PR.C.pact=null;}PR=null;}
 function prankBagFull(I,C){if(!PR||PR.faint||Math.random()>0.5)return false;prAct(C,'stuff',2.4);bark('cashier','Берите всё! Бананы тоже! И туалетную бумагу!');const bp=new V3(I.spot.x,1.45,I.spot.z-1.4);
@@ -2999,7 +3114,7 @@ const tmpV=new V3();
 function updAnim(){const A=player.anim;const u=player.g.userData;A.t+=dt;const c=A.car;
   if(A.type==='in'){const door=carDoor(c);const T1=Math.max(0.15,Math.min(0.7,d2(A.from,door)/4.5));
     if(A.t<T1){const k=A.t/T1;ppos.set(A.from.x+(door.x-A.from.x)*k,0,A.from.z+(door.z-A.from.z)*k);face(player,door.x,door.z);animHuman(player.g,4,player.t+=dt,false,false);return;}
-    const k=Math.min(1,(A.t-T1)/0.4);player.g.rotation.y+=wrapA(c.heading-player.g.rotation.y)*Math.min(1,dt*14);
+    animOld(player.g,0,player.t,false,false);u.key='in';const k=Math.min(1,(A.t-T1)/0.4);player.g.rotation.y+=wrapA(c.heading-player.g.rotation.y)*Math.min(1,dt*14);
     if(c.T.bike){const seat=scooterSeat(c);ppos.set(door.x+(seat.x-door.x)*k,Math.sin(k*Math.PI)*0.7+seat.y*k,door.z+(seat.z-door.z)*k);u.legL.rotation.x=-1.3*k;u.legR.rotation.x=-1.3*k;u.kneeL.rotation.x=u.kneeR.rotation.x=1.4*k;}
     else{ppos.set(door.x+(c.g.position.x-door.x)*k*0.7,-0.9*k*k,door.z+(c.g.position.z-door.z)*k*0.7);u.legL.rotation.x=-1.5*k;u.legR.rotation.x=-1.5*k;u.kneeL.rotation.x=u.kneeR.rotation.x=1.5*k;u.armL.rotation.x=-1.2*k;}
     if(k>=1){u.legL.rotation.x=u.legR.rotation.x=0;finishEnter(c);}return;}
@@ -3028,7 +3143,7 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
   const f=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1),s=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,-1,1);
   const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);let vx=fx*f-fz*s*-1*-1,vz=fz*f;
   vx=fx*f+(-fz)*s;vz=fz*f+fx*s;
-  const l=Math.hypot(vx,vz);const run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>0.9;const sp=l?(run?7:3.8)*(ADM.fast?2.2:1)*(ADM.fly?2.6:1):0;
+  const l=Math.hypot(vx,vz);const run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>0.9,slow=isTouch&&!run&&Math.hypot(joy.x,joy.y)<.55||keys.AltLeft;const sp=l?(run?7:slow?1.7:3.8)*(ADM.fast?2.2:1)*(ADM.fly?2.6:1):0;
   const holdC=keys.KeyC||tbtn.cloth;
   if(holdC&&!player.chDone){if(player.owned.length<2&&player.nextOutfit==null){if(now>(player.chMsgT||0)){player.chMsgT=now+3;toast('Сначала купи одежду в «Модном Еноте»');}}
     else{if(l)player.chT=0;player.chT=(player.chT||0)+(l?0:dt);$('progt').textContent=l?'Стой на месте, чтобы переодеться':'Переодеваешься… держи кнопку';$('prog').classList.remove('hide');$('prog').querySelector('i').style.width=(player.chT/5*100)+'%';
@@ -3045,19 +3160,18 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
   const moved=dt>0?Math.hypot(ppos.x-bx0,ppos.z-bz0)/dt:0;player.aSpd=(player.aSpd||0)+(Math.min(sp,moved)-(player.aSpd||0))*Math.min(1,dt*12);const asp=player.aSpd<0.4?0:player.aSpd;
   if(asp>0.5){player.stepT=(player.stepT||0)-dt;if(player.stepT<=0&&ppos.y<=gy+0.001){player.stepT=asp>5?0.3:0.45;noise(.035,380,.1);}}
   if(l&&moved<sp*0.25&&sp>0&&now>(player.bonkT||0)){player.bonkT=now+0.6;}
-  player.t+=dt;animHuman(player.g,asp,player.t,aiming&&player.cur!=='fists',false);if(player.hitT&&now-player.hitT<0.25)poseHit(player.g,0.6*(1-(now-player.hitT)/0.25));if(ppos.y>gy+0.05)poseJump(player.g,player.vy);
-  if(aiming&&player.cur==='fists'&&!player.relT)poseGuard(player.g,player.punchT>now?(player.punchSide?2:1):0,now);else if(player.punchT>now)player.g.userData.armR.rotation.x=-1.5;
-  if(player.relT){const u=player.g.userData;const k=Math.sin(now*13)*0.18;u.armR.rotation.x=-0.6+k;u.armL.rotation.x=-1.0-k;u.gun.rotation.z=0.9;}else player.g.userData.gun.rotation.z=0;
-  player.g.userData.gun.visible=player.cur!=='fists';setGun(player.g.userData,player.cur);
+  player.t+=dt;{const u=player.g.userData;u.wk='walk';setGun(u,player.cur);const th=player.thrS?(now-player.thrS)/.55:9;u.thr=th<1?.3+th*.7:null;u.gun.visible=player.cur!=='fists'&&!(th<1);u.rel=player.relT?clamp((now-player.relS)/(player.relT-player.relS),0,1):null;u.ap=-(player.pitch-.18)*.85;const air=ppos.y>gy+.05;if(u.jmp&&!air){u.jmp=0;u.dip=1;}}
+  animHuman(player.g,asp,player.t,aiming&&player.cur!=='fists',false);if(player.hitT&&now-player.hitT<0.25)poseHit(player.g,0.6*(1-(now-player.hitT)/0.25));if(ppos.y>gy+0.05)poseJump(player.g,player.vy);
+  if(aiming&&player.cur==='fists'&&!player.relT)poseGuard(player.g,player.punchT>now?(player.punchSide?2:1):0,now,player.punchS);
   if(firing&&!panelOpen)playerShoot();
   if(player.bustT>0){player.bustT=Math.max(0,player.bustT-dt*0.4);}}
 function updCamera(){if(cut.active&&cut.cam){camera.position.lerp(cut.cam,1-Math.exp(-dt*3));camLook.lerp(cut.look,1-Math.exp(-dt*4));camera.lookAt(camLook);return;}
   const c=player.car;const aimNow=!c&&(player.aiming||mouseDown||tbtn.fire)&&(player.cur!=='fists'||rmb||tbtn.aim);player.camAim=(player.camAim||0)+((aimNow?1:0)-(player.camAim||0))*Math.min(1,dt*8);const ca=player.camAim;
-  const cspd=c?Math.abs(c.speed):0;const dist=c?(c.T.bike?6.5:c.T.big?14:8.6)+cspd*0.06:6.0-ca*2.6;const pitch=c?Math.max(0.2,player.pitch*0.8):player.pitch-(player.kick||0);
-  const wantFov=c?62+Math.min(16,cspd*0.45)+(c.nOn?9:0):((player.aSpd||0)>5?70:64)-ca*10;camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();
-  const gyc=player.inside?0:groundY(ppos.x,ppos.z);const sh=c?0:0.55+ca*0.35;const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+  const cspd=c?Math.abs(c.speed):0;const dist=c?(c.T.bike?4.7:c.T.big?11.5:6.7)+cspd*0.05:(player.inside?3:3.2)-ca*1.05+((player.aSpd||0)>5?.35:0);const pitch=c?Math.max(0.2,player.pitch*0.8):player.pitch-(player.kick||0);
+  const wantFov=c?62+Math.min(16,cspd*0.45)+(c.nOn?9:0):((player.aSpd||0)>5?66:60)-ca*8;camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();
+  const gyc=player.inside?0:groundY(ppos.x,ppos.z);const sh=c?0:0.42+ca*0.16;const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const bob=!c&&(player.aSpd||0)>0.5&&ppos.y<=gyc+0.01?Math.sin(player.t*((player.aSpd||0)>5?10.5:7.2)*2)*0.035*Math.min(1,(player.aSpd||0)/4):0;
-  const tgt=tmpV.set(ppos.x-rx*sh,(c?1.5:1.65+ca*0.1)+gyc+(ppos.y-gyc)*(c?0.85:(ADM.fly?1:0.5))+bob,ppos.z-rz*sh);
+  const tgt=tmpV.set(ppos.x-rx*sh,(c?1.45:1.55+ca*.03)+gyc+(ppos.y-gyc)*(c?0.85:(ADM.fly?1:0.5))+bob,ppos.z-rz*sh);
   let cp=new V3(tgt.x-Math.sin(player.yaw)*Math.cos(pitch)*dist,tgt.y+Math.sin(pitch)*dist+0.4,tgt.z-Math.cos(player.yaw)*Math.cos(pitch)*dist);
   for(let i=1;i<=10;i++){const t=i/10;const x=tgt.x+(cp.x-tgt.x)*t,z=tgt.z+(cp.z-tgt.z)*t;if(solid(x,z)){const tt=Math.max(0.15,(i-1.5)/10);cp.set(tgt.x+(cp.x-tgt.x)*tt,tgt.y+(cp.y-tgt.y)*tt,tgt.z+(cp.z-tgt.z)*tt);break;}}
   if(!player.inside)cp.y=Math.max(cp.y,groundY(cp.x,cp.z)+1.2);else{cp.y=Math.min(cp.y,4.3);const I=INT[player.inside];if(I){if(inWing(I,ppos)){cp.x=clamp(cp.x,I.o.x-10.6,I.o.x+0.6);cp.z=clamp(cp.z,I.o.z-15.6,I.o.z-9.4);}else{cp.x=clamp(cp.x,I.o.x-10.6,I.o.x+10.6);cp.z=clamp(cp.z,I.o.z-7.6,I.o.z+7.6);}}}camera.position.lerp(cp,1-Math.exp(-dt*(c?9:16)));if(shake>0){shake-=dt;camera.position.x+=rnd(-.2,.2);camera.position.y+=rnd(-.2,.2);}
