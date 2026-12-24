@@ -1033,11 +1033,11 @@ const PPL=(()=>{const D=window.BLPPL,TX=window.BLPTX;if(!D||!TX)return null;
   if(typeof camera!=='undefined'){V.setFromMatrixPosition(g.matrixWorld);const near=V.distanceToSquared(camera.position)<far2;u.b0.visible=near;u.b1.visible=!near;}
   if(ANM)ANM.smooth(u);const mo=ANM&&u.mo;half(B.waistH,B.torso);if(mo){V.set(0,u.hipY+.1,0);B.waistH.position.copy(V).sub(V.clone().applyQuaternion(B.waistH.quaternion));}else B.waistH.position.set(0,0,0);B.waistH.scale.copy(B.torso.scale);half(B.neckH,B.head);
   for(const s of 'LR'){half(B['legH'+s],B['leg'+s]);half(B['kneeH'+s],B['knee'+s]);half(B['armH'+s],B['arm'+s]);half(B['elbH'+s],B['elb'+s]);
-   if(!mo){const lx=B['leg'+s].rotation.x,kx=B['knee'+s].rotation.x;B['foot'+s].rotation.x=cl(-(lx+kx)*.55,-.35,.6);}
+   if(!mo&&u.gl!==2){const lx=B['leg'+s].rotation.x,kx=B['knee'+s].rotation.x;B['foot'+s].rotation.x=cl(-(lx+kx)*.55,-.35,.6);}
    const c=u.fist?1.5:s==='L'&&u.gun.visible&&u.gk!=='grenade'||s===(u.phS||'R')&&u.phone.visible?1.2:s==='L'&&u.gun.visible?.75:s==='R'&&u.gun.visible?(u.gk==='pistol'?1.2:1.0):u.grip;for(const [b,k] of [['fin',1],['fin2',1.15],['th',c>1?.55:.2]]){const q=B[b+s];q.quaternion.copy(q.userData.q0).multiply(qx.setFromAxisAngle(X1,c*k));}}
   // опора на ногу: таз опускается ровно настолько, чтобы стопа стояла на земле
   const ext=s=>{const a=B['leg'+s].rotation.x;return u.l1*Math.cos(a)+u.l2*Math.cos(a+B['knee'+s].rotation.x);};
-  if(mo)u.lift.position.y=ANM.lift(u);else if(u.gl)u.lift.position.y=Math.max(ext('L'),ext('R'))-(u.l1+u.l2);else{const f=cl(Math.min(Math.abs(u.legL.rotation.x),Math.abs(u.legR.rotation.x))/1.2,0,1);u.lift.position.y=-(u.hipY-.92)*f;}
+  if(mo)u.lift.position.y=ANM.lift(u);else if(u.gl===2)u.lift.position.y=0;else if(u.gl)u.lift.position.y=Math.max(ext('L'),ext('R'))-(u.l1+u.l2);else{const f=cl(Math.min(Math.abs(u.legL.rotation.x),Math.abs(u.legR.rotation.x))/1.2,0,1);u.lift.position.y=-(u.hipY-.92)*f;}
   if(u.S){const S=u.S,y=u.lift.position.y;if(S.yo){S.yo=0;S.y=S.ly-y;}if(S.nw){S.nw=0;S.yw=S.w;}if(S.yw)u.lift.position.y+=S.y*S.yw;S.ly=u.lift.position.y;}
   if(u.b0.visible){const i=u.b0.morphTargetInfluences;i[0]=Math.max(.13,cl((.5-u.eyes[0].scale.y)/.38,0,1));i[1]=cl((u.mouth.scale.y-.6)/2.2,0,1)*.85;}}
  function dress(g,o){let u=g.userData;const nm=o.m&&D[o.m]?o.m:'tee';if(nm!==u.model){const id=u.b0.morphTargetInfluences,n=make(o);u.sk.dispose();g.remove(u.lift);g.add(n.userData.lift);Object.assign(u,n.userData);u.b0.morphTargetInfluences[2]=id[2];u.b0.morphTargetInfluences[3]=id[3];}const m=u.model;u.b0.material=mats(m,o,0);u.b1.material=mats(m,o,1);headwear(u,o);}
@@ -1082,7 +1082,22 @@ function poseHit(g,k){const u=g.userData;if(ANM&&u.mo){ANM.hit(u,k);return;}u.ro
 function poseSit(g){const u=g.userData;if(ANM){ANM.reset(u);u.key='sit';}u.gl=0;u.legL.rotation.x=u.legR.rotation.x=-1.35;u.kneeL.rotation.x=u.kneeR.rotation.x=1.45;u.armL.rotation.x=u.armR.rotation.x=-1.0;u.elbL.rotation.x=u.elbR.rotation.x=-0.5;u.root.position.y=0;u.root.rotation.x=0.1;u.torso.rotation.y=0;}
 const RS={z:.3,y:.2,rx:.3,lx:-1.35,k:1.25,L:[-.22,-.28,-1.2],R:[-.3,-.08,-1.2]};
 const RIDE={z:.56,y:-.04,rx:.2,lx:-1.5,lz:.3,k:1.5,hx:-.14,ax:-1.05,az:.45,e:-.4};
-function poseRide(g,m){if(m){const u=g.userData,r=RIDE;poseSit(g);u.fist=1;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-r.lz;u.legR.rotation.z=r.lz;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=r.hx;u.armL.rotation.x=u.armR.rotation.x=r.ax;u.armL.rotation.z=-r.az;u.armR.rotation.z=r.az;u.elbL.rotation.x=u.elbR.rotation.x=r.e;return;}const u=g.userData;poseSit(g);u.fist=1;if(PRP.ok){const r=RS;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-.16;u.legR.rotation.z=.16;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=-.1;u.armL.rotation.x=r.L[0];u.armL.rotation.z=r.L[1];u.elbL.rotation.x=r.L[2];u.armR.rotation.x=r.R[0];u.armR.rotation.z=r.R[1];u.elbR.rotation.x=r.R[2];return;}u.root.rotation.x=0.52;u.legL.rotation.x=u.legR.rotation.x=-1.55;u.legL.rotation.z=-0.3;u.legR.rotation.z=0.3;u.kneeL.rotation.x=u.kneeR.rotation.x=1.3;u.headG.rotation.x=-0.38;u.armL.rotation.x=u.armR.rotation.x=-1.62;u.armL.rotation.z=-0.17;u.armR.rotation.z=0.17;u.elbL.rotation.x=u.elbR.rotation.x=-0.12;}
+// посадка: таз на сиденье, стопы на опоре, ладони на руле. Точки заданы от таза, нога и рука сами сгибаются
+const _sa=new V3(),_sb=new V3(),_sc=new V3(),_sd=new V3(),_sm=new THREE.Matrix4(),_sq=new THREE.Quaternion();
+function legTo(u,s,x,y,z,px,pitch){const A=u['leg'+s],K=u['knee'+s],a=u.l1,b=u.l2;_sa.set(x,y,z).sub(A.position);const L=clamp(_sa.length(),.25,(a+b)*.985);_sa.normalize();const ca=clamp((a*a+L*L-b*b)/(2*a*L),-1,1),sa=Math.sqrt(1-ca*ca);
+  _sb.set(px,1,.7);_sb.addScaledVector(_sa,-_sb.dot(_sa)).normalize();_sc.copy(_sa).multiplyScalar(ca).addScaledVector(_sb,sa);_sd.copy(_sa).multiplyScalar(L).addScaledVector(_sc,-a).normalize();const c=clamp(_sc.dot(_sd),-1,1);
+  _sa.copy(_sc).multiplyScalar(c).sub(_sd);if(_sa.lengthSq()<1e-6)_sa.copy(_sb);_sa.normalize();_sc.negate();_sb.crossVectors(_sc,_sa);_sm.makeBasis(_sb,_sc,_sa);A.quaternion.setFromRotationMatrix(_sm);K.rotation.set(Math.acos(c),0,0);
+  _sq.copy(A.quaternion).multiply(K.quaternion).invert();u.B['foot'+s].quaternion.copy(_sq).multiply(_sm.identity()&&new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch||0,(s==='L'?-1:1)*.12,0,'YXZ')));}
+// o: lift подъём таза над стойкой, lean наклон спины, hand[x,y,z] и foot[x,y,z] от таза, kn развод коленей
+function seatPose(g,o){const u=g.userData;poseSit(g);u.gl=2;u.root.rotation.set(0,0,0);u.torso.rotation.set(o.lean,0,0);u.headG.rotation.set(-o.lean*.75,0,0);u.hof.set(0,o.dy||0,0);ANM.pivots(u);u.fist=o.hand?1:0;if(u.phone)u.phone.visible=false;
+  const hy=u.hipY,ha=u.hipY-u.l1-u.l2,f=o.foot;legTo(u,'L',-f[0],hy+f[1]+ha,f[2],-(o.kn||.25),o.pitch);legTo(u,'R',f[0],hy+f[1]+ha,f[2],o.kn||.25,o.pitch);
+  if(o.hand){const h=o.hand,y0=hy+(o.dy||0);_sq.copy(u.torso.quaternion).invert();for(const s of 'LR'){const e=s==='L'?-1:1;_sa.set(e*h[0],y0+h[1],h[2]).sub(u.root.position).sub(u.torso.position).applyQuaternion(_sq);_sb.set(e*(o.el||.75),-1,-.35);ANM.reach(u,s,_sa,_sb,-e*(o.tw==null?.9:o.tw));}}
+  else{u.armL.rotation.set(-.55,0,.05);u.armR.rotation.set(-.55,0,-.05);u.elbL.rotation.x=u.elbR.rotation.x=-.8;}}
+// скутер и мотоцикл: где таз, руль и подножки (от центра, y от земли)
+const RID={scooter:{hip:[.97,-.17],lean:.1,hand:[.31,1.09,.25],foot:[.13,.335,.2],kn:.3},moto:{hip:[.88,-.33],lean:.27,hand:[.33,1.1,.24],foot:[.2,.3,-.03],kn:.42,pitch:.12}};
+function poseRide(g,m){if(!ANM||!PRP.ok&&!m)return poseRide0(g,m);const u=g.userData,r=RID[m?'moto':'scooter'],y=m?RIDE.y:RS.y,z=-(m?RIDE.z:RS.z),dy=r.hip[0]-y-u.hipY,dz=r.hip[1]-z;
+  seatPose(g,{lean:r.lean,dy,kn:r.kn,pitch:r.pitch,el:.8,hand:[r.hand[0],r.hand[1]-r.hip[0],r.hand[2]-r.hip[1]],foot:[r.foot[0],r.foot[1]-r.hip[0],r.foot[2]-r.hip[1]]});u.root.position.z+=dz;u.key='ride';u.inT=.25;}
+function poseRide0(g,m){if(m){const u=g.userData,r=RIDE;poseSit(g);u.fist=1;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-r.lz;u.legR.rotation.z=r.lz;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=r.hx;u.armL.rotation.x=u.armR.rotation.x=r.ax;u.armL.rotation.z=-r.az;u.armR.rotation.z=r.az;u.elbL.rotation.x=u.elbR.rotation.x=r.e;return;}const u=g.userData;poseSit(g);u.fist=1;if(PRP.ok){const r=RS;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-.16;u.legR.rotation.z=.16;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=-.1;u.armL.rotation.x=r.L[0];u.armL.rotation.z=r.L[1];u.elbL.rotation.x=r.L[2];u.armR.rotation.x=r.R[0];u.armR.rotation.z=r.R[1];u.elbR.rotation.x=r.R[2];return;}u.root.rotation.x=0.52;u.legL.rotation.x=u.legR.rotation.x=-1.55;u.legL.rotation.z=-0.3;u.legR.rotation.z=0.3;u.kneeL.rotation.x=u.kneeR.rotation.x=1.3;u.headG.rotation.x=-0.38;u.armL.rotation.x=u.armR.rotation.x=-1.62;u.armL.rotation.z=-0.17;u.armR.rotation.z=0.17;u.elbL.rotation.x=u.elbR.rotation.x=-0.12;}
 // оружие в руке: ствол смотрит по -y, верх по +z
 const GUNI={},GUNM={},GUNG=(()=>{const D=window.BLGUN,TX={},o={};
  const U=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
@@ -1153,9 +1168,9 @@ const ANM=(()=>{const D=window.BLANM;if(!D||!PPL)return null;
    if(spd<2.3)nm=bk?'back':aim||armed?'walk':(u.model==='granny'?'old':u.wk||(u.wk=fem?['strut','walk2','walk','strut'][A.id%4]:['walk','walk2','pock','walk','proud','rush'][A.id%6]));
    else nm=spd<4.9?'jog':'run';
    if(u.model==='granny'&&nm!=='old')amp=.75;
-   const c=C[nm],v=c.v*u.hipY/c.h,r=cl(spd/v,.55,nm==='run'?1.45:1.5);if(spd/v>r)amp*=Math.min(1.22,1+(spd/v-r)*.5);
-   A.ph+=d/c.d*r*(bk&&nm!=='back'?-1:1);A.ph-=Math.floor(A.ph);ph=A.ph;}
-  u.key=nm;u.inT=.24;put(u,C[nm],ph,0,13,amp);
+   if(u.brk)nm='walk';const c=C[nm],v=c.v*u.hipY/c.h,r=cl(spd/v,.55,nm==='run'?1.45:1.5);if(spd/v>r)amp*=Math.min(1.22,1+(spd/v-r)*.5);
+   if(u.brk){amp=.85;A.ph+=d*3.3;}else A.ph+=d/c.d*r*(bk&&nm!=='back'?-1:1);A.ph-=Math.floor(A.ph);ph=A.ph;}
+  u.key=nm;u.inT=.24;put(u,C[nm],ph,0,13,amp);if(u.brk){u.key='brk';u.inT=.1;u.air=0;{const r=u.brkA||0;v1.set(Math.cos(r),0,-Math.sin(r));u.root.quaternion.premultiply(qa.setFromAxisAngle(v1,-.27*u.brk));}crouch(u,.34*u.brk);rx(u.torso,.12*u.brk);rx(u.headG,.14*u.brk);u.armL.quaternion.premultiply(qa.setFromAxisAngle(AZ,-.42*u.brk));u.armR.quaternion.premultiply(qa.setFromAxisAngle(AZ,.42*u.brk));u.hof.y=0;}
   if(u.model==='granny'&&nm==='old'){u.root.quaternion.slerp(ID,.45);u.torso.quaternion.slerp(ID,.5);u.headG.quaternion.slerp(ID,.4);}else if(nm==='walk'||nm==='walk2')rx(u.headG,-.14);
   if(yaw)u.root.quaternion.premultiply(qa.setFromAxisAngle(UP,yaw));
   else if(spd>1){const ln=cl(-A.yr*spd*.012,-.2,.2);u.root.quaternion.premultiply(qa.setFromAxisAngle(AZ,ln));}
@@ -2083,10 +2098,10 @@ function npcShoot(p,tgtPos,hitChance,dmg,onHit){const a=p.g.position.clone();a.y
 let allies=[];
 // двери машин, посадка, выход и угон. Местные координаты машины: +z перёд, +x сторона водителя
 const CDOORS=[],DOPEN=-1.13;
-const SEAT={sedan:[.34,.36],sedan10:[.34,.42],compact:[.34,.42],suv:[.36,.6],pol:[.34,.36],taxi:[.34,.5],proto:[.34,.3],muscle:[.36,.36],hatch:[.36,.45],pick:[.36,.8],pick90:[.34,.74],van:[.4,.8],box:[.5,1.3]};
+const SEAT={sedan:[.36,.38,.16,-.36],sedan10:[.36,.51,.08,-.2],compact:[.36,.48,-.02,-.2],suv:[.37,.49,.16,-.24],pol:[.36,.37,.12,-.36],taxi:[.36,.6,.36,-.26],proto:[.36,.35,.12,-.36],muscle:[.36,.37,-.14,-.36],hatch:[.36,.52,-.28,-.16],pick:[.38,.75,.25,-.2],pick90:[.36,.75,.25,-.2],van:[.42,.9,.52,-.1],box:[.5,1.44,1.95,-.1]};
 function carW(c,x,z,out){const h=c.heading,s=Math.sin(h),k=Math.cos(h),P=c.g.position;return (out||new V3()).set(P.x+k*x+s*z,0,P.z-s*x+k*z);}
 function carL(c,p){const h=c.heading,s=Math.sin(h),k=Math.cos(h),x=p.x-c.g.position.x,z=p.z-c.g.position.z;return{x:k*x-s*z,z:s*x+k*z};}
-function carFit(c){const k=c.g.userData.model,b=RC&&k&&RC.doorBox(k);if(b){const s=SEAT[k]||[.36,.55];return{b,hw:b.hw,zd:b.z0-.14,zs:b.z0+Math.min(.45,b.L*.42),sx:s[0],sy:s[1],sz:b.z0+(k==='van'||k==='box'?.38:.3)};}
+function carFit(c){const k=c.g.userData.model,b=RC&&k&&RC.doorBox(k);if(b){const s=SEAT[k]||[.36,.55];return{b,hw:b.hw,zd:b.z0-.14,zs:b.z0+Math.min(.45,b.L*.42),ln:s[3],sx:s[0],sy:s[1],sz:s[2]==null?b.z0+.3:s[2]};}
   if(c.T.bike){const s=carL(c,scooterSeat(c));return{hw:.3,zd:s.z,zs:s.z,sx:0,sy:.75,sz:s.z,bike:1};}
   return{hw:c.T.hw,zd:c.T.big?2.6:.3,zs:c.T.big?2.6:.3,sx:c.T.hw*.4,sy:1,sz:c.T.big?2.6:.3};}
 const footY=(x,z)=>offCity({x,z})?groundY(x,z):Math.max(surfY(x,z),curbY(x,z));
@@ -2104,8 +2119,8 @@ const _rt=new V3(),_rp=new V3();
 function handTo(g,s,x,y,z){if(!ANM)return;const u=g.userData;g.updateMatrixWorld(true);u.torso.worldToLocal(_rt.set(x,y,z));_rp.set(s==='L'?-.5:.5,-1,-.1);ANM.reach(u,s,_rt,_rp,0);}
 function handleAt(c,F){const d=c.g.userData.door,b=F.b,o=.1,L=b.L-.12;const a=d?d.a:0;const x=b.hw-.02-Math.sin(a)*L+Math.cos(a)*o*.4,z=b.z1-Math.cos(a)*L-Math.sin(a)*o*.4;const p=carW(c,x,z);p.y=c.g.position.y+b.y0+(b.belt-b.y0)*.86;return p;}
 // сидит за рулём (k: насколько уже сел)
-function sitPose(g,k,wheel){const u=g.userData;poseSit(g);u.key='car';u.inT=.3;u.fist=1;u.root.rotation.x=-.26;u.legL.rotation.x=u.legR.rotation.x=-1.5;u.legL.rotation.z=-.1;u.legR.rotation.z=.1;u.kneeL.rotation.x=u.kneeR.rotation.x=.95;u.armL.rotation.x=u.armR.rotation.x=wheel?-1.15:-.5;u.elbL.rotation.x=u.elbR.rotation.x=wheel?-.45:-.7;u.armL.rotation.z=.12;u.armR.rotation.z=-.12;u.headG.rotation.x=.24;if(ANM){u.hof.set(0,0,0);ANM.pivots(u);}if(u.phone)u.phone.visible=false;}
-const seatY=(c,F,u)=>c.g.position.y+F.sy-(u.hipY||.95)*(u.scl||1);
+function sitPose(g,k,wheel){const u=g.userData,d=u.sf||.25;seatPose(g,{lean:(wheel?1:.4)*(u.sl==null?-.2:u.sl),kn:.18,pitch:-.35,foot:[.1,-d+.03,.86-d*.35],hand:wheel?[.17,.36,.44]:null,el:.6,tw:.5});u.key='car';u.inT=.3;}
+const seatY=(c,F,u)=>{u.sf=F.sy-(F.b?F.b.y0+.04:.5);u.sl=F.ln;return c.g.position.y+F.sy-(u.hipY||.95);};
 function enterCar(animate){if(player.anim)return;let best=null,bd=4.5;for(const c of cars){const d=d2(c.g.position,ppos)-(c.T.big?1.5:0);if(d<bd){bd=d;best=c;}}if(!best)return;if(best.burnt){toast('Эта машина сгорела');return;}
   const c=best,F=carFit(c);let ped=null;if(c.ai==='traffic'||(c.ai==='police'&&c.driver)){const at=carW(c,F.hw+1.1,F.zs);ped=addPerson(c.type==='police'?'cop':'ped',c.type==='police'?NPC.cop:randLook(),at.x,at.z);
     if(ped.kind==='ped'){ped.bx=0;ped.bz=0;ped.state='flee';ped.timer=7;ped.threat=ppos.clone();placeLater(ped);}else ped.state='hunt';
@@ -3233,6 +3248,19 @@ function nitroFx(c){const P=c.g.position,h=c.heading,fx=Math.sin(h),fz=Math.cos(
   if(c.nOn&&Math.random()<0.9){for(const sd of (c.T.bike?[0]:[-0.45,0.45])){const x=P.x-fx*L+fz*sd,z=P.z-fz*L-fx*sd;puff(x,P.y+0.5,z,Math.random()<.4?'#4cc9f0':'#ffb703',rnd(.55,.9),0.25,0.6,1);}}
   if(c.nOn&&!player.nSnd){player.nSnd=1;try{sfx.boost&&sfx.boost();}catch(e){}}if(!c.nOn)player.nSnd=0;
   const b=$('tNitro');if(b){const v=Math.round(player.nitro*100);if(b._v!==v){b._v=v;b.style.background=`linear-gradient(to top,#ff7b00ee ${v}%,#16161dcc ${v}%)`;}}}
+function runMove(dx,dz,sp,aiming){const M=player.mv||(player.mv={x:0,z:0}),v=Math.hypot(M.x,M.z),u=player.g.userData,free=aiming||ADM.fly||ppos.y>(player.inside?.29:footY(ppos.x,ppos.z))+.1;
+  // упёрся в стену: разгон начинается заново
+  if(player.brk&&(free||!sp)){player.brk=null;}
+  if(free||sp<5||!sp){if(!sp||free||v<sp){M.x=dx*sp;M.z=dz*sp;}else{const k=1-Math.exp(-dt*9);M.x+=(dx*sp-M.x)*k;M.z+=(dz*sp-M.z)*k;}player.brk=null;}
+  else{const B=player.brk,want=Math.atan2(dx,dz),cur=v>.3?Math.atan2(M.x,M.z):want,da=wrapA(want-cur),blocked=(player.aSpd||0)<v*.4;
+    if(!B&&v>5&&Math.abs(da)>.95&&!blocked){player.brk={t:0,T:.26+.24*Math.abs(da)/Math.PI,v,a:cur,st:0};}
+    const b=player.brk;
+    if(b){b.t+=dt;const k=Math.min(1,b.t/b.T);// как АБС: скорость падает рывками до трети, а не до нуля
+      const q=b.v*(1-.67*k*(2-k))*(1+.13*Math.sin(b.t*46));const a=b.a+wrapA(want-b.a)*k*k*.55;M.x=Math.sin(a)*q;M.z=Math.cos(a)*q;
+      b.st-=dt;if(b.st<=0){b.st=.075;noise(.03,1500,.07);puff(ppos.x+Math.sin(a)*.25,ppos.y+.08,ppos.z+Math.cos(a)*.25,'#b9b2a6',.3,.3,.35,.4);}
+      if(k>=1){player.brk=null;player.brkEnd=now;const n=b.v*.33;M.x=dx*n;M.z=dz*n;}}
+    else{const nv=v<.5?sp*.45:v+(sp-v)*(1-Math.exp(-dt*(v<sp*.6?7:9))),na=cur+clamp(da,-6.5*dt,6.5*dt);M.x=Math.sin(na)*nv;M.z=Math.cos(na)*nv;}}
+  u.brkA=wrapA(Math.atan2(M.x,M.z)-player.g.rotation.y);u.brk=player.brk?Math.min(1,player.brk.t/.07):0;ppos.x+=M.x*dt;ppos.z+=M.z*dt;}
 function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro=Math.min(1,player.nitro+dt/22);if(!c&&!busyDoor)player.inside=roomAt(ppos);else if(c)player.inside=null;if(player.anim&&!c){updAnim();return;}
   if(!locked){if(keys.ArrowLeft){player.yaw+=dt*2.2;player.mouseT=now;}if(keys.ArrowRight){player.yaw-=dt*2.2;player.mouseT=now;}
     if(!isTouch&&mouseX>=0&&!panelOpen&&!mapOpen&&!cut.active){const ex=mouseX/innerWidth;if(ex<0.05){player.yaw+=dt*2.4*(1-ex/0.05);player.mouseT=now;}else if(ex>0.95){player.yaw-=dt*2.4*((ex-0.95)/0.05);player.mouseT=now;}}}
@@ -3259,14 +3287,14 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
         toast(W.level&&W.outfit!==nx?'Переоделся! Полиции будет сложнее тебя узнать.':'Ты переоделся: '+OUTFITS[nx].name);}}}
   else if(!holdC){if(player.chT){player.chT=0;hideProg();}player.chDone=false;}
   const bx0=ppos.x,bz0=ppos.z;
-  if(l){vx/=l;vz/=l;ppos.x+=vx*sp*dt;ppos.z+=vz*sp*dt;}
-  const firing=mouseDown||tbtn.fire;const aiming=firing||rmb||tbtn.aim||player.aimT>now;player.aiming=aiming;if(aiming&&player.cur!=='fists'&&now>(player.downScan||0)){player.downScan=now+0.2;aimDown();}
-  if(aiming)player.g.rotation.y+=wrapA(player.yaw-player.g.rotation.y)*Math.min(1,dt*15);else if(l)player.g.rotation.y+=wrapA(Math.atan2(vx,vz)-player.g.rotation.y)*Math.min(1,dt*10);
+  const firing=mouseDown||tbtn.fire;const aiming=firing||rmb||tbtn.aim||player.aimT>now;
+  if(l){vx/=l;vz/=l;}runMove(l?vx:0,l?vz:0,sp,aiming);player.aiming=aiming;if(aiming&&player.cur!=='fists'&&now>(player.downScan||0)){player.downScan=now+0.2;aimDown();}
+  if(aiming)player.g.rotation.y+=wrapA(player.yaw-player.g.rotation.y)*Math.min(1,dt*15);else if(l)player.g.rotation.y+=wrapA(Math.atan2(vx,vz)-player.g.rotation.y)*Math.min(1,dt*(player.brk?6:10));
   const gy=player.inside?.29:Math.max(surfY(ppos.x,ppos.z),curbY(ppos.x,ppos.z));if(ppos.y<gy-0.5)ppos.y=gy;if(ADM.fly){player.vy=0;const up=(keys.Space||tbtn.jump?1:0)-(keys.KeyZ||keys.ControlLeft?1:0);ppos.y=Math.min(160,Math.max(gy,ppos.y+up*10*dt-(l&&f>0?Math.sin(player.pitch-0.18)*sp*f*dt:0)));}
   else{if((keys.Space||tbtn.jump)&&ppos.y<=gy+0.001)player.vy=ADM.sj?17:6;player.vy-=18*(ADM.moon?0.3:1)*dt;ppos.y=Math.max(gy,ppos.y+player.vy*dt);}if(ppos.y===gy)player.vy=Math.max(0,player.vy);
   if(!ADM.fly||ppos.y<1){pushOut(ppos,0.4);bumpPeople(ppos);}
   const moved=dt>0?Math.hypot(ppos.x-bx0,ppos.z-bz0)/dt:0;player.aSpd=(player.aSpd||0)+(Math.min(sp,moved)-(player.aSpd||0))*Math.min(1,dt*12);const asp=player.aSpd<0.4?0:player.aSpd;
-  if(asp>0.5){player.stepT=(player.stepT||0)-dt;if(player.stepT<=0&&ppos.y<=gy+0.001){player.stepT=asp>5?0.3:0.45;noise(.035,380,.1);}}
+  if(asp>0.5&&!player.brk){player.stepT=(player.stepT||0)-dt;if(player.stepT<=0&&ppos.y<=gy+0.001){player.stepT=asp>5?0.3:0.45;noise(.035,380,.1);}}
   if(l&&moved<sp*0.25&&sp>0&&now>(player.bonkT||0)){player.bonkT=now+0.6;}
   player.t+=dt;{const u=player.g.userData;u.wk='walk';setGun(u,player.cur);const th=player.thrS?(now-player.thrS)/.55:9;u.thr=th<1?.3+th*.7:null;u.gun.visible=player.cur!=='fists'&&!(th<1);u.rel=player.relT?clamp((now-player.relS)/(player.relT-player.relS),0,1):null;u.ap=-(player.pitch-.18)*.85;const air=ppos.y>gy+.05;if(u.jmp&&!air){u.jmp=0;u.dip=1;}}
   animHuman(player.g,asp,player.t,aiming&&player.cur!=='fists',false);if(player.hitT&&now-player.hitT<0.25)poseHit(player.g,0.6*(1-(now-player.hitT)/0.25));if(ppos.y>gy+0.05)poseJump(player.g,player.vy);
