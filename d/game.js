@@ -1089,14 +1089,14 @@ function legTo(u,s,x,y,z,px,pitch){const A=u['leg'+s],K=u['knee'+s],a=u.l1,b=u.l
   _sa.copy(_sc).multiplyScalar(c).sub(_sd);if(_sa.lengthSq()<1e-6)_sa.copy(_sb);_sa.normalize();_sc.negate();_sb.crossVectors(_sc,_sa);_sm.makeBasis(_sb,_sc,_sa);A.quaternion.setFromRotationMatrix(_sm);K.rotation.set(Math.acos(c),0,0);
   _sq.copy(A.quaternion).multiply(K.quaternion).invert();u.B['foot'+s].quaternion.copy(_sq).multiply(_sm.identity()&&new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch||0,(s==='L'?-1:1)*.12,0,'YXZ')));}
 // o: lift подъём таза над стойкой, lean наклон спины, hand[x,y,z] и foot[x,y,z] от таза, kn развод коленей
-function seatPose(g,o){const u=g.userData;poseSit(g);u.gl=2;u.root.rotation.set(0,0,0);u.torso.rotation.set(o.lean,0,0);u.headG.rotation.set(-o.lean*.75,0,0);u.hof.set(0,o.dy||0,0);ANM.pivots(u);u.fist=o.hand?1:0;if(u.phone)u.phone.visible=false;
+function seatPose(g,o){const u=g.userData;poseSit(g);u.gl=2;u.root.rotation.set(0,0,0);u.torso.rotation.set(o.lean,0,o.side||0);u.headG.rotation.set(-o.lean*.75,0,-(o.side||0)*.7);u.hof.set(0,o.dy||0,0);ANM.pivots(u);u.fist=o.hand?1:0;if(u.phone)u.phone.visible=false;
   const hy=u.hipY,ha=u.hipY-u.l1-u.l2,f=o.foot;legTo(u,'L',-f[0],hy+f[1]+ha,f[2],-(o.kn||.25),o.pitch);legTo(u,'R',f[0],hy+f[1]+ha,f[2],o.kn||.25,o.pitch);
   if(o.hand){const h=o.hand,y0=hy+(o.dy||0);_sq.copy(u.torso.quaternion).invert();for(const s of 'LR'){const e=s==='L'?-1:1;_sa.set(e*h[0],y0+h[1],h[2]).sub(u.root.position).sub(u.torso.position).applyQuaternion(_sq);_sb.set(e*(o.el||.75),-1,-.35);ANM.reach(u,s,_sa,_sb,-e*(o.tw==null?.9:o.tw));}}
   else{u.armL.rotation.set(-.55,0,.05);u.armR.rotation.set(-.55,0,-.05);u.elbL.rotation.x=u.elbR.rotation.x=-.8;}}
 // скутер и мотоцикл: где таз, руль и подножки (от центра, y от земли)
 const RID={scooter:{hip:[.97,-.17],lean:.1,hand:[.31,1.09,.25],foot:[.13,.335,.2],kn:.3},moto:{hip:[.88,-.33],lean:.27,hand:[.33,1.1,.24],foot:[.2,.3,-.03],kn:.42,pitch:.12}};
-function poseRide(g,m){if(!ANM||!PRP.ok&&!m)return poseRide0(g,m);const u=g.userData,r=RID[m?'moto':'scooter'],y=m?RIDE.y:RS.y,z=-(m?RIDE.z:RS.z),dy=r.hip[0]-y-u.hipY,dz=r.hip[1]-z;
-  seatPose(g,{lean:r.lean,dy,kn:r.kn,pitch:r.pitch,el:.8,hand:[r.hand[0],r.hand[1]-r.hip[0],r.hand[2]-r.hip[1]],foot:[r.foot[0],r.foot[1]-r.hip[0],r.foot[2]-r.hip[1]]});u.root.position.z+=dz;u.key='ride';u.inT=.25;}
+function poseRide(g,m){if(!ANM||!PRP.ok&&!m)return poseRide0(g,m);const u=g.userData,r0=RID[m?'moto':'scooter'],w=u.rw||0,r=w>.01?Object.assign({},r0,{lean:r0.lean-w*.5}):r0,y=m?RIDE.y:RS.y,z=-(m?RIDE.z:RS.z),dy=r.hip[0]-y-u.hipY,dz=r.hip[1]-z;
+  seatPose(g,{lean:r.lean,side:u.rs||0,dy,kn:r.kn,pitch:r.pitch,el:.8,hand:[r.hand[0],r.hand[1]-r.hip[0],r.hand[2]-r.hip[1]],foot:[r.foot[0],r.foot[1]-r.hip[0],r.foot[2]-r.hip[1]]});u.root.position.z+=dz;u.key='ride';u.inT=.25;}
 function poseRide0(g,m){if(m){const u=g.userData,r=RIDE;poseSit(g);u.fist=1;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-r.lz;u.legR.rotation.z=r.lz;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=r.hx;u.armL.rotation.x=u.armR.rotation.x=r.ax;u.armL.rotation.z=-r.az;u.armR.rotation.z=r.az;u.elbL.rotation.x=u.elbR.rotation.x=r.e;return;}const u=g.userData;poseSit(g);u.fist=1;if(PRP.ok){const r=RS;u.root.rotation.x=r.rx;u.legL.rotation.x=u.legR.rotation.x=r.lx;u.legL.rotation.z=-.16;u.legR.rotation.z=.16;u.kneeL.rotation.x=u.kneeR.rotation.x=r.k;u.headG.rotation.x=-.1;u.armL.rotation.x=r.L[0];u.armL.rotation.z=r.L[1];u.elbL.rotation.x=r.L[2];u.armR.rotation.x=r.R[0];u.armR.rotation.z=r.R[1];u.elbR.rotation.x=r.R[2];return;}u.root.rotation.x=0.52;u.legL.rotation.x=u.legR.rotation.x=-1.55;u.legL.rotation.z=-0.3;u.legR.rotation.z=0.3;u.kneeL.rotation.x=u.kneeR.rotation.x=1.3;u.headG.rotation.x=-0.38;u.armL.rotation.x=u.armR.rotation.x=-1.62;u.armL.rotation.z=-0.17;u.armR.rotation.z=0.17;u.elbL.rotation.x=u.elbR.rotation.x=-0.12;}
 // оружие в руке: ствол смотрит по -y, верх по +z
 const GUNI={},GUNM={},GUNG=(()=>{const D=window.BLGUN,TX={},o={};
@@ -1266,7 +1266,7 @@ const CT={sedan:{name:'седан',lat:24,rear:1.35,max:30,acc:15,turn:2.3,r:2.1
  truck:{name:'грузовик',lat:13,rear:2.5,max:19,acc:7,turn:1.5,r:3.6,cs:[2.6,0,-2.6],hw:1.25,cruise:9,big:1},
  bus:{name:'автобус',lat:12,rear:3.2,max:17,acc:6,turn:1.35,r:5,cs:[3.8,1.3,-1.3,-3.8],hw:1.3,cruise:8,big:1},
  moto:{name:'мотоцикл',lat:26,rear:0.7,max:36,acc:22,turn:3.0,r:1.1,cs:[0.6,-0.6],hw:0.42,bike:1,cruise:15}};
-const TRAFFIC_MIX=[['sedan',30],['taxi',12],['sport',9],['van',10],['pickup',11],['truck',9],['bus',7],['moto',8]];
+const TRAFFIC_MIX=[['sedan',30],['taxi',12],['sport',9],['van',10],['pickup',11],['truck',9],['bus',7],['moto',9],['scooter',8]];
 function pickType(){let r=Math.random()*TRAFFIC_MIX.reduce((a,b)=>a+b[1],0);for(const [t,w] of TRAFFIC_MIX){if((r-=w)<0)return t;}return 'sedan';}
 function carPts(c){const h=c.heading,fx=Math.sin(h),fz=Math.cos(h),P=c.g.position;return c.T.cs.map(o=>({x:P.x+fx*o,z:P.z+fz*o}));}
 // ---- car damage: dents, broken lights, lost bumpers, smoke, fire, burnout
@@ -1307,6 +1307,7 @@ function burnCar(c){if(ADM.carGod&&c===player.car)return;if(c.burnt)return;c.bur
   for(let i=0;i<8;i++)puff(P.x+rnd(-1,1),P.y+1.5,P.z+rnd(-1,1),'#222',2.2,2.5,2.5,0.7);
   const fl=new THREE.PointLight('#ff9a3c',3,22);fl.position.set(P.x,P.y+2,P.z);scene.add(fl);setTimeout(()=>scene.remove(fl),350);
   noise(0.9,120,0.6);noise(0.4,900,0.25);if(d2(P,WP)<40)shake=0.6;
+  if(c.rider)addPerson('ped',c.look,P.x+.8,P.z);
   for(const p of people){if(p.ko||p.kind==='actor'||p.kind==='ally'||!p.g.visible)continue;if(d2(p.g.position,P)<5.5)damage(p,999,false);}
   if(player.car===c){exitCar(true);hurtPlayer(30);toast('Машина сгорела! Макс успел выскочить');}else if(!player.car&&d2(ppos,P)<5)hurtPlayer(25);
   if(c.ai==='traffic'||c.ai==='police'){c.ai='parked';c.driver=false;}c.deadT=now;}
@@ -1630,7 +1631,14 @@ function makeCarMesh(type,col,name){const g=new THREE.Group();g.rotation.order='
 let cid=0;
 function addCar(type,ci,x,z,heading,ai){const col=type==='police'?['#16161d','полицейская']:type==='taxi'?['#ffd60a','жёлтое']:type==='bus'?pick([['#e63946','красный'],['#3a86ff','синий'],['#2a9d8f','зелёный']]):CARCOL[ci==null?rint(0,CARCOL.length-1):ci];const g=makeCarMesh(type,col[0]);g.position.set(x,0,z);g.rotation.y=heading;scene.add(g);
   const c={id:++cid,g,type,T:CT[type],col:col[0],colName:col[1],heading,speed:0,ai,stuck:0,rev:0,blockT:0};cars.push(c);return c;}
-function removeCar(c){if(c.jack&&c.jack.jack&&c.jack.jack.t<0)removePerson(c.jack);scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
+// водитель мотоцикла или скутера: сидит на своём месте и наклоняется вместе с ним
+function updRider(c){const need=c.driver&&c!==player.car&&!c.hold&&!c.burnt&&c.ai!=='parked'&&(PRP.ok||c.type==='moto');if(!need){if(c.rider)dropRider(c);return;}
+  const d=c.g.position.distanceToSquared(camera.position);if(!c.rider){if(d>14000)return;c.look=c.look||randLook();const g=c.rider=makeHuman(c.look),u=g.userData;u.gun.visible=false;g.rotation.order='YXZ';c.g.add(g);c.ride0=1;}
+  const g=c.rider;g.visible=d<16000;if(!g.visible||!c.ride0&&d>2500)return;c.ride0=0;const m=c.type==='moto'&&RC;
+  g.position.set(0,m?RIDE.y:PRP.ok?RS.y:.27,-(m?RIDE.z:PRP.ok?RS.z:.54));
+  const w=wrapA(c.heading-(c.rh==null?c.heading:c.rh))/Math.max(dt,.001);c.rh=c.heading;c.rl=(c.rl||0)+(clamp(w*.25,-.3,.3)-(c.rl||0))*Math.min(1,dt*4);g.userData.rs=-c.rl*.5;poseRide(g,m);g.userData.headG.rotation.y+=c.rl;}
+function dropRider(c){c.g.remove(c.rider);PPL.dispose(c.rider);c.rider=null;}
+function removeCar(c){if(c.rider)dropRider(c);if(c.jack&&c.jack.jack&&c.jack.jack.t<0)removePerson(c.jack);scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
 const carDesc=c=>c.type==='police'?'полицейская машина':`${c.colName} ${c.T.name}`;
 function driveCar(c,thr,steer,brake,dt,trick){const T=c.T;let a=0;
   if(c.ai==='player')return playerDrive(c,thr,steer,brake,dt,trick);
@@ -2122,7 +2130,7 @@ function handleAt(c,F){const d=c.g.userData.door,b=F.b,o=.1,L=b.L-.12;const a=d?
 function sitPose(g,k,wheel){const u=g.userData,d=u.sf||.25;seatPose(g,{lean:(wheel?1:.4)*(u.sl==null?-.2:u.sl),kn:.18,pitch:-.35,foot:[.1,-d+.03,.86-d*.35],hand:wheel?[.17,.36,.44]:null,el:.6,tw:.5});u.key='car';u.inT=.3;}
 const seatY=(c,F,u)=>{u.sf=F.sy-(F.b?F.b.y0+.04:.5);u.sl=F.ln;return c.g.position.y+F.sy-(u.hipY||.95);};
 function enterCar(animate){if(player.anim)return;let best=null,bd=4.5;for(const c of cars){const d=d2(c.g.position,ppos)-(c.T.big?1.5:0);if(d<bd){bd=d;best=c;}}if(!best)return;if(best.burnt){toast('Эта машина сгорела');return;}
-  const c=best,F=carFit(c);let ped=null;if(c.ai==='traffic'||(c.ai==='police'&&c.driver)){const at=carW(c,F.hw+1.1,F.zs);ped=addPerson(c.type==='police'?'cop':'ped',c.type==='police'?NPC.cop:randLook(),at.x,at.z);
+  const c=best,F=carFit(c);let ped=null;if(c.ai==='traffic'||(c.ai==='police'&&c.driver)){const at=carW(c,F.hw+1.1,F.zs);ped=addPerson(c.type==='police'?'cop':'ped',c.type==='police'?NPC.cop:c.look||randLook(),at.x,at.z);
     if(ped.kind==='ped'){ped.bx=0;ped.bz=0;ped.state='flee';ped.timer=7;ped.threat=ppos.clone();placeLater(ped);}else ped.state='hunt';
     if(animate){ped.jack={c,F,t:-1};c.jack=ped;updJack(ped);}else pushOut(ped.g.position,.4);
     if(!mission||!mission.noCrime)crime(c.type==='police'?2:1,c.g.position.clone());}
@@ -3307,7 +3315,8 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
     player.nitroOn=!cut.active&&!!(keys.KeyN||keys.KeyX||tbtn.nitro);
     if(!cut.active)driveCar(c,thr,st,hbB,dt,trickB);else driveCar(c,c.speed>0.5?-1:0,0,false,dt);
     nitroFx(c);
-    if(c.T.bike){ppos.copy(scooterSeat(c));ppos.y+=0.35*Math.sin(c.wl||0);player.g.rotation.x=-(c.wl||0);player.g.rotation.z=c.g.rotation.z;player.g.visible=true;player.g.rotation.y=c.heading;const u=player.g.userData;poseRide(player.g,c.type==='moto'&&RC);u.gun.visible=false;}else ppos.copy(c.g.position);
+    if(c.T.bike){const m=c.type==='moto'&&RC,u=player.g.userData,G=c.g;G.rotation.y=c.heading;ppos.set(0,m?RIDE.y:PRP.ok?RS.y:.27,-(m?RIDE.z:PRP.ok?RS.z:.54)).applyEuler(G.rotation).add(G.position);player.g.rotation.set(G.rotation.x,c.heading,G.rotation.z,'YXZ');player.g.visible=true;
+      const e=1-Math.exp(-dt*7),air=c.air?1:0;u.rw=(u.rw||0)+((c.wl||0)+air*.25-(u.rw||0))*e;u.rs=(u.rs||0)+(-clamp((c.yawV||0)*Math.min(1,Math.abs(c.speed)/9)*.16,-.3,.3)-(u.rs||0))*e;poseRide(player.g,m);u.gun.visible=false;}else ppos.copy(c.g.position);
     engineUpd(c,cut.active?0:thr);const wm=player.driveMode==='wheelie'&&c.T.bike;$('drvMode').textContent='Режим: '+(player.driveMode==='wheelie'&&!c.T.bike?'Обычный (вилли — только на мотоцикле)':DMODES[player.driveMode].n)+' · Нитро '+Math.round(player.nitro*100)+'%'+(isTouch?'':' (N)');if(player.trickI!==wm){player.trickI=wm;$('tTrick').innerHTML=svgI(wm?'wheelie':'hand');}
     if(now-player.mouseT>1.2)player.yaw+=wrapA(c.heading+(c.speed<-2?Math.PI:0)-player.yaw)*Math.min(1,dt*2.5);
     return;}
@@ -3380,7 +3389,7 @@ function update(){now+=dt;
   for(const t of [...tracers]){t.t-=dt;if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();tracers.splice(tracers.indexOf(t),1);}}
   if(target){beam.visible=d2(target,ppos)>18&&target.x<1500;arrow.visible=true;beam.position.x=arrow.position.x=target.x;beam.position.z=arrow.position.z=target.z;arrow.position.y=4+Math.sin(now*4)*0.4;arrow.rotation.y+=dt*2;}else beam.visible=arrow.visible=false;
   updDebris();updGunFx();
-  for(const c of cars){if(RC)RC.lod(c);const dt2=c.g.userData.det;if(!dt2)continue;const on=c.g.position.distanceToSquared(camera.position)<(isTouch?1600:2500);if(on!==c.detOn){c.detOn=on;for(const o of dt2)o.visible=on;}}
+  for(const c of cars){if(RC)RC.lod(c);if(c.T.bike)updRider(c);const dt2=c.g.userData.det;if(!dt2)continue;const on=c.g.position.distanceToSquared(camera.position)<(isTouch?1600:2500);if(on!==c.detOn){c.detOn=on;for(const o of dt2)o.visible=on;}}
   for(const c of cars)if(c.bT!==now&&c.y!=null&&c.ai!=='player'&&d2(c.g.position,WP)<200&&((c.air||0)>0||Math.abs(c.vy||0)>0.03||Math.abs(c.wpv||0)>0.03||Math.abs(c.wr||0)>0.03||c.tipT>0))carBody(c,dt,0,false);
   updGps();
   sun.position.set(ppos.x+50,100,ppos.z+35);sun.target.position.copy(ppos);skyDome.position.set(camera.position.x,0,camera.position.z);
