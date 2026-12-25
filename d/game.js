@@ -1902,7 +1902,7 @@ function playBuf(b,vol,who){audio();if(!AC)return;try{const s=AC.createBufferSou
 function npcSay(p,cat){if(!voiceOn||cut.active||now<npcSayT||!p||!p.g)return;const v=vol3d(p.g.position,42);if(v<0.06)return;const who=npcWho(p,cat),text=pick(NPCL[cat]);const b=voReady(who,text);if(!b)return;npcSayT=now+1.2;playBuf(b,v*1.4,who);}
 function showSub(who,text){const v=VOX[who];$('sub').innerHTML='';const b=document.createElement('b');b.style.color=v.c;b.textContent=v.n+':';$('sub').append(b,document.createTextNode(text));$('sub').classList.remove('hide');}
 let barkT=null;
-function bark(who,text){showSub(who,text);if(voiceOn){const t0=Date.now();loadVo(who,text).then(b=>{if(b&&Date.now()-t0<1500)playVo(b,who);else if(!b)utter(who,text);});}clearTimeout(barkT);barkT=setTimeout(()=>{if(!cut.active)$('sub').classList.add('hide');},2200+text.length*60);}
+function bark(who,text){showSub(who,text);if(voiceOn){const t0=Date.now();loadVo(who,text).then(b=>{if(b&&Date.now()-t0<1500)playVo(b,who);else if(!b)utter(who,text);});}clearTimeout(barkT);barkT=setTimeout(()=>{if(!cut.active)$('sub').classList.add('hide');},Math.min(10000,2200+text.length*60));}
 
 
 // ---------- RADIO ----------
@@ -3281,8 +3281,8 @@ const UI=(()=>{const st=document.documentElement.style,L={};let key='';
     // верх по центру: задание, под ним ограбление и арест
     const gl=sl+Math.max(130*u,hud.offsetWidth)+12,gr=mr+Math.max(s*2+8,lvl?158*u+wr-mr:0)+10,gw=W-gl-gr,t0=st0+(adm?36:0);
     put('admBtn',{left:gl+gw/2,top:st0});put('obj',{left:gl+gw/2,top:t0,maxWidth:gw});
-    const ob=t0+(obj.offsetHeight?obj.offsetHeight+6:0);put('rob',{left:gl+gw/2,top:ob,width:Math.min(420*u,gw),maxWidth:'none'});put('bust',{left:gl+gw/2,top:ob+(rb?36:0),width:Math.min(260*u,gw)});
-    if(rb||bu)put('toasts',{top:Math.max(hb+22*u,ob+(rb+bu)*34)});
+    const ob=t0+(obj.offsetHeight?obj.offsetHeight+6:0);put('rob',{left:gl+gw/2,top:ob,width:Math.min(420*u,gw),maxWidth:'none'});put('bust',{left:gl+gw/2,top:ob+(rb?36:0),width:Math.min(84*u,gw)});
+    if(rb||bu)put('toasts',{top:Math.max(hb+22*u,ob+rb*34+bu*18)});
     // низ по центру: режим езды, таймер, подсказка, полоска действия
     const a=sl+212*k+8,b=W-sr-RW*k,cw=b-a,cx=(a+b)/2;put('drvMode',{left:cx,bottom:sb-8,maxWidth:cw});put('timer',{left:cx,bottom:sb+16*u});
     put('prompt',{left:cx,bottom:sb+54*u,maxWidth:cw});put('prog',{left:cx,bottom:sb+58*u+($('prompt').offsetHeight?$('prompt').offsetHeight+6:0),width:Math.min(300*u,cw)});}
@@ -3361,6 +3361,17 @@ function updGps(){gpsT-=dt;if(cut.active||!target||d2(target,ppos)<10){gpsMesh.v
   gpsMesh.geometry.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));gpsMesh.geometry=g;gpsMesh.visible=true;}
 // ---------- HUD ----------
 let hudTick=0;
+// арест: пока полицейский рядом, шкала растёт; отбежал или отъехал, и она сразу гаснет
+function updBust(){const L=player.bustL||0;if(player.bustT>0){const P=player.car?player.car.g.position:ppos;let d=99;if(W.level){for(const p of people)if(p.kind==='cop'&&!p.ko&&p.state!=='leave')d=Math.min(d,d2(p.g.position,P));if(player.car)for(const c of cars)if(c.type==='police'&&c.ai==='police')d=Math.min(d,d2(c.g.position,P)-3);}
+    const away=d>4.5||player.car&&Math.abs(player.car.speed)>4;if(away)player.bustT-=dt*3;else if(!player.car||player.bustT<=L)player.bustT-=dt*.4;if(player.bustT<0)player.bustT=0;}player.bustL=player.bustT;}
+// сообщения гаснут через 10 секунд показа; счётчики в тексте показывают их ещё ненадолго
+const MSG_T=10,MSG={};
+function msgOld(id,text,d,show){const m=MSG[id]||(MSG[id]={k:'',t:0,n:''}),k=text.replace(/\d+/g,'#');if(k!==m.k){m.k=k;m.t=0;}else if(text!==m.n&&m.t>MSG_T-3)m.t=MSG_T-3;m.n=text;if(show)m.t+=d;return m.t>MSG_T;}
+function updMsgs(){const d=Math.min(.3,Math.max(0,now-(MSG.now==null?now:MSG.now)));MSG.now=now;const on=!cut.active&&state==='play'&&!paused&&!panelOpen&&!mapOpen;
+  $('obj').classList.toggle('gone',msgOld('obj',objText,d,on));
+  const wd=$('wdesc');wd.classList.toggle('gone',msgOld('wdesc',W.level+W.state+wd.textContent,d,on));
+  $('prompt').classList.toggle('gone',msgOld('prompt',$('prompt').textContent,d,on));
+  $('drvMode').classList.toggle('gone',msgOld('drv',player.car?player.driveMode+player.car.id.toString().replace(/\d/g,c=>'abcdefghij'[c])+(player.nitroOn?'N':''):'',d,on));}
 function updHud(){$('money').textContent='$'+player.money;$('hp').firstChild.style.width=Math.max(0,player.hp)+'%';$('arm').classList.toggle('hide',player.armor<=0);$('arm').firstChild.style.width=player.armor+'%';
   const w=WEAP[player.cur];$('weap').textContent=w.melee?w.name:w.thr?`${w.name} · ${player.ammo[player.cur]||0}`:(player.relT?`${w.name} · перезарядка…`:`${w.name} · ${magOf(player.cur)} / ${Math.max(0,(player.ammo[player.cur]||0)-magOf(player.cur))}`);
   let s='';for(let i=1;i<=5;i++)s+=i<=W.level?'<b>★</b>':'★';$('stars').innerHTML=W.level?s:'';$('stars').classList.toggle('flash',W.state==='chase');
@@ -3369,7 +3380,7 @@ function updHud(){$('money').textContent='$'+player.money;$('hp').firstChild.sty
     if(W.carId)h+=`<div>Машина: ${cm?'':'<s>'}${W.carDesc}${cm?'':'</s> (не в ней)'}</div>`;wd.innerHTML=h;wd.classList.remove('hide');}else wd.classList.add('hide');
   const pt=promptText();$('prompt').textContent=pt;$('prompt').classList.toggle('hide',!pt);
   if(deadlineT){const l=Math.max(0,deadlineT-now);$('timer').textContent=`${Math.floor(l/60)}:${String(Math.floor(l%60)).padStart(2,'0')}`;$('timer').classList.remove('hide');}
-  const bb=$('bust');if(player.bustT>0.15&&!busyRespawn){bb.classList.remove('hide');bb.firstChild.style.width=Math.min(100,player.bustT/2.2*100)+'%';}else bb.classList.add('hide');
+  updMsgs();const bb=$('bust');if(player.bustT>0.15&&!busyRespawn){bb.classList.remove('hide');bb.firstChild.style.width=Math.min(100,player.bustT/2.2*100)+'%';}else bb.classList.add('hide');
   $('cross').classList.toggle('hide',!!player.car||cut.active);
   if(!player.car&&!cut.active){const w2=WEAP[player.cur];const cr=$('cross');const firing2=(mouseDown||tbtn.fire)&&!w2.melee;const sp2=7+(player.aSpd||0)*1.6+(player.heat||0)*16+(firing2?3:0)+(player.aiming?-3:0);cr.style.setProperty('--sp',Math.max(3,sp2).toFixed(1)+'px');cr.classList.toggle('melee',!!w2.melee);
     const tg2=findTarget(ppos,player.yaw,w2.range||40,0.1,q=>q.kind==='enemy'||q.kind==='cop'||q.kind==='target'||q.kind==='ped');cr.classList.toggle('on',!!tg2&&(tg2.kind!=='ped'||w2.melee));}
@@ -3478,7 +3489,7 @@ function updPlayer(){if(busyRespawn)return;const c=player.car;if(!c)player.nitro
   animHuman(player.g,asp,player.t,aiming&&player.cur!=='fists',false);if(player.hitT&&now-player.hitT<0.25)poseHit(player.g,0.6*(1-(now-player.hitT)/0.25));if(ppos.y>gy+0.05)poseJump(player.g,player.vy);
   if(aiming&&player.cur==='fists'&&!player.relT)poseGuard(player.g,player.punchT>now?(player.punchSide?2:1):0,now,player.punchS);
   if(firing&&!panelOpen)playerShoot();
-  if(player.bustT>0){player.bustT=Math.max(0,player.bustT-dt*0.4);}}
+}
 function updCamera(){if(cut.active&&cut.seq){cutCamera();return;}
   const c=player.car;const aimNow=!c&&(player.aiming||mouseDown||tbtn.fire)&&(player.cur!=='fists'||rmb||tbtn.aim);player.camAim=(player.camAim||0)+((aimNow?1:0)-(player.camAim||0))*Math.min(1,dt*8);const ca=player.camAim;
   const cspd=c?Math.abs(c.speed):0;const A=player.anim,cc=player.camC=(player.camC||0)+((c?1:A&&!A.F.bike?(A.type==='in'?A.st>2?.75:.45:.3):0)-(player.camC||0))*Math.min(1,dt*(c?5:4)),C=c||A&&A.car||player.lastCar;const dCar=((C&&C.T.bike?4.7:C&&C.T.big?11.5:6.7)+cspd*0.05)*CAMS.car,dFoot=((player.inside?Math.min(3,3/CAMS.foot):3.2)-ca*1.05/Math.max(1,CAMS.foot*.8)+((player.aSpd||0)>5?.35:0))*CAMS.foot;const dist=dFoot+(dCar-dFoot)*cc;const pitch=c?Math.max(0.2,player.pitch*0.8):player.pitch-(player.kick||0);
@@ -3507,7 +3518,7 @@ function update(){now+=dt;
       if(!player.car&&!player.inside&&a.ai!=='player'&&nearCar(a,ppos,0.35)&&Math.abs(a.speed)>7){hurtPlayer(Math.abs(a.speed));ppos.x+=Math.sin(a.heading)*2.5;ppos.z+=Math.cos(a.heading)*2.5;a.speed*=0.3;}}}
   for(const p of [...people])updPerson(p);
   updHeli();updRoadblocks();updFx3();updDoors();updCarDoors();updRob();updPranks();updRadio();updLA();CITY.upd();
-  if(!cut.active){updWanted();updPoliceSpawn();if(player.bustT>2.2&&!busyRespawn)respawn('police');}
+  if(!cut.active){updWanted();updPoliceSpawn();updBust();if(player.bustT>2.2&&!busyRespawn)respawn('police');}
   if(mission){if(mission.watch)mission.watch();if(deadlineT&&now>deadlineT){failMission(deadlineMsg);clearDeadline();}}
   tickWaiters();updLights();updSideMarkers();
   chirpT-=dt;if(chirpT<=0){chirpT=rnd(3,8);if(PARKS.some(([i,j])=>Math.hypot(bc(i)-WP.x,bc(j)-WP.z)<70)&&!player.inside)chirp();}
@@ -3654,7 +3665,7 @@ try{const q=JSON.parse(localStorage.getItem('gd-cam')||'{}');for(const k in CAM0
  var camShow=show;}
 let camSetOn=false,camSetBack=null;
 function camSet(on,back){camSetOn=on;$('camset').classList.toggle('hide',!on);if(on){const W=innerWidth,w=$('camset').firstElementChild.offsetWidth+16;camera.setViewOffset(W,innerHeight,-w/2,0,W,innerHeight);}else camera.clearViewOffset();if(on){camSetBack=back||null;camShow();exitLock();paused=true;$('pause').classList.add('hide');}else{paused=false;if(camSetBack){const b=camSetBack;camSetBack=null;b();}}}
-function pause(on){paused=on;$('pause').classList.toggle('hide',!on);if(on){{const sb=$('bStory');if(sb){const show=save.free&&save.story<STORY.length;sb.classList.toggle('hide',!show);sb.disabled=!!mission;if(show)sb.textContent=`Сюжет: миссия ${save.story+1} из ${STORY.length}`;}}exitLock();$('pinfo').textContent=`Сюжет: ${Math.min(save.story,STORY.length)} из ${STORY.length} миссий · Новые миссии: ${Object.keys(save.side||{}).length} из ${SIDE.length} · Доставлено пицц: ${save.stats.deliv} · Ограблений: ${save.stats.rob} · Заказов: ${save.stats.contracts}`;$('bSave').disabled=!!mission;$('bSave').textContent=mission?'Сохранить (не во время задания)':'Сохранить игру';}}
+function pause(on){paused=on;$('pause').classList.toggle('hide',!on);if(on){{const sb=$('bStory');if(sb){const show=save.free&&save.story<STORY.length;sb.classList.toggle('hide',!show);sb.disabled=!!mission;if(show)sb.textContent=`Сюжет: миссия ${save.story+1} из ${STORY.length}`;}}exitLock();$('pinfo').textContent=(objText&&mission?'Задание: '+objText+' · ':'')+`Сюжет: ${Math.min(save.story,STORY.length)} из ${STORY.length} миссий · Новые миссии: ${Object.keys(save.side||{}).length} из ${SIDE.length} · Доставлено пицц: ${save.stats.deliv} · Ограблений: ${save.stats.rob} · Заказов: ${save.stats.contracts}`;$('bSave').disabled=!!mission;$('bSave').textContent=mission?'Сохранить (не во время задания)':'Сохранить игру';}}
 $('bRes').onclick=()=>pause(false);
 $('bSave').onclick=()=>{saveGame();};
 $('bVoice').onclick=()=>{voiceOn=!voiceOn;$('bVoice').textContent='Голоса: '+(voiceOn?'вкл':'выкл');stopVo();try{speechSynthesis.cancel();}catch(e){}};
