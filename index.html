@@ -60,7 +60,9 @@ body.playing #cv{cursor:none}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
 .lb{position:fixed;left:0;right:0;height:0;background:#000;transition:height .5s;pointer-events:none;z-index:5}
 #lbt{top:0}#lbb{bottom:0}
-body.cine .lb{height:11vh}
+body.cine .lb{height:10vh}
+#vig{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:4;background:radial-gradient(ellipse at center,#0000 52%,#000a 100%)}body.cine #vig{opacity:1}
+#ctitle{position:fixed;left:max(6vw,env(safe-area-inset-left));bottom:20vh;z-index:7;pointer-events:none;opacity:0;text-shadow:0 2px 14px #000}#ctitle span{display:block;font:600 14px Rubik,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#ffd166}#ctitle b{display:block;font:400 clamp(24px,4.6vw,46px)/1.1 'Russo One',sans-serif;color:#fff}#ctitle.go{animation:ctt 4.2s ease both}@keyframes ctt{0%{opacity:0;transform:translateX(-24px)}14%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(12px)}}
 body.cine #hud,body.cine #right,body.cine #obj,body.cine #cross,body.cine #prompt,body.cine #timer{display:none}
 #sub{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);width:min(860px,92vw);text-align:center;font-size:22px;font-weight:600;text-shadow:0 2px 0 #000,0 0 10px #000;z-index:6;pointer-events:none}
 #sub b{font-family:"Russo One",sans-serif;font-weight:400;margin-right:8px}
@@ -162,7 +164,7 @@ body.touch #skipBtn{top:10px;bottom:auto;min-height:40px}
 <div id="toasts"></div>
 <div id="big" class="hide"><h2 id="bigt"></h2><p id="bigs"></p></div>
 <div id="hit"></div>
-<div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
+<div id="vig"></div><div id="ctitle"></div><div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
 <div id="sub" class="hide"></div>
 <div id="skiphint">Пробел — дальше · Enter — пропустить сцену</div>
 <div id="fade"></div>
@@ -230,7 +232,7 @@ body.touch #skipBtn{top:10px;bottom:auto;min-height:40px}
 
 <script>window.ldErr=function(e){if(window.LDOK)return;var t=document.getElementById('ldTxt');if(t)t.textContent='Не загрузилось. Сфотографируй это и пришли: '+String(e&&(e.message||e)).slice(0,160);};window.addEventListener('error',function(e){if(e.message)ldErr(e.message+' '+(e.lineno||''));});window.addEventListener('unhandledrejection',function(e){ldErr(e.reason);});</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.VOD={};(function(){var m=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window&&navigator.maxTouchPoints>0),S={"mat": 3193711, "mat-m": 2447059, "prop": 4835212, "prop-m": 4206632, "ppl": 5284477, "ptx": 2416016, "ptx-m": 1723184, "rc": 5734948, "rc-m": 5548552, "game": 1423555, "vo": 5308633},V='v53',N=['mat','prop','ppl','ptx','rc'].map(function(k){return m&&S[k+'-m']?k+'-m':k;}),T=0,D=0,C=0,left=N.length;
+<script>window.VOD={};(function(){var m=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window&&navigator.maxTouchPoints>0),S={"mat": 3193711, "mat-m": 2447059, "prop": 4835212, "prop-m": 4206632, "ppl": 5284477, "ptx": 2416016, "ptx-m": 1723184, "rc": 5734948, "rc-m": 5548552, "game": 1446231, "vo": 5308633},V='v54',N=['mat','prop','ppl','ptx','rc'].map(function(k){return m&&S[k+'-m']?k+'-m':k;}),T=0,D=0,C=0,left=N.length;
 N.forEach(function(k){T+=S[k];});T+=S.game;
 function show(){var b=document.getElementById('ldBar'),t=document.getElementById('ldTxt');if(b)b.style.width=Math.max(4,Math.round(D/T*100))+'%';if(t)t.textContent='Загружаю игру: часть '+Math.min(6,C+1)+' из 6. В первый раз это может занять минуту';}
 function get(k,ok,bad){var n=0;(function go(){var s=document.createElement('script');s.src='d/'+k+'.js'+(n%2?'':'?v='+V+(n?'-'+n:''));s.onload=function(){if(k!=='vo'){D+=S[k];C++;}ok();};s.onerror=function(){s.remove();if(++n<5)setTimeout(go,800*n);else bad&&bad();};document.body.appendChild(s);})();}
