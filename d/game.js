@@ -3034,47 +3034,57 @@ function mateFn(gap){return p=>{const P=p.g.position,T=HT.trail,u=p.g.userData;u
   if(!p.spd&&d2(P,ppos)<6&&player.inside)p.g.rotation.y+=wrapA(player.g.rotation.y-p.g.rotation.y)*Math.min(1,dt*2);
   animHuman(p.g,p.spd,p.t,!p.spd&&!!HT.loud,false);};}
 function trailUpd(){const T=HT.trail,q=T[T.length-1];if(player.car){T.length=0;return;}if(!q||d2(q,ppos)>.45)T.push({x:ppos.x,z:ppos.z});if(T.length>140)T.shift();}
-async function heistMission(m,sm){m.sec=true;m.scout=true;const I=INT.bank,S=I.sec,B=SP.bank,ox=S.ox,oz=S.oz,at=(x,z)=>new V3(ox+x,0,oz+z);SEC.reset(I);bankGuards(I);
-  const fr=['bingo','den'].map((w,i)=>{const f=people.find(p=>p.kind==='friend'&&p.who===w);if(f)f.g.visible=false;const a=actor(NPC[w],PARK.x+(i?9:4),PARK.z+(i?13:14.5),ppos.x,ppos.z);a.who=w;cut.cast[w]=a;return a;}),[bi,dn]=fr;
+const HK={bank:{id:'bank',van:81,go:'Едь к банку «Золотой Кот» на разведку',main:'Разведка. Главный вход',
+  look:[[3,-2.6,'Осмотри кассу','Касса за толстым стеклом. Блин, и кнопка тревоги прямо под рукой.','Смотришь на кассу…'],[-9.4,-2.4,'Осмотри служебную дверь слева от касс','Служебная дверь. Без карты её не открыть, зараза.','Смотришь на дверь…']],
+  plan:'Как будем брать банк?',win:'Бляха, мы это сделали! Мы взяли «Золотого Кота»!',q:'Самое смешное: они узнают об этом только утром.',l:'Шуму было на весь город. Зато какая гонка!',e:'Рыжий бы нами гордился. Делим добычу и отдыхаем!',open:'Офигеть, сколько тут денег! Так, спокойно, берём и уходим.',b:[5000,3000]},
+ jewel:{id:'jewel',van:-328,go:'Едь к ювелирному «Блеск» на разведку',main:'Разведка. Главный вход ювелирного',
+  look:[[-6.2,3.2,'Осмотри витрины с украшениями','Красота какая! Но это мелочь. Алмаз лежит глубже, в хранилище.','Смотришь на витрины…'],[-9.4,-2.4,'Осмотри служебную дверь в углу зала','Опять дверь с картой. Ну блин, я так и знал.','Смотришь на дверь…']],
+  plan:'Как будем брать алмаз?',win:'Чёрт возьми, какой он огромный! Мы взяли «Звезду Венис-Бич»!',q:'В витрине лежит стекляшка. Интересно, когда они заметят?',l:'Теперь нас знает каждая сирена в этом городе.',e:'Отвезу алмаз Гене. Пусть старый жук раскошелится!',open:'Вот он, на подставке! Сияет как прожектор. Только бы не дрогнула рука.',b:[7000,4000]}};
+const heistMission=(m,sm)=>heistRun(m,sm,HK.bank),jewelMission=(m,sm)=>heistRun(m,sm,HK.jewel);
+async function heistRun(m,sm,K){const jw=K.id==='jewel';m.sec=true;m.scout=true;const I=INT[K.id],S=I.sec,B=SP[K.id],ox=S.ox,oz=S.oz,at=(x,z)=>new V3(ox+x,0,oz+z);SEC.reset(I);bankGuards(I);
+  const fr=['bingo','den'].map((w,i)=>{const f=people.find(p=>p.kind==='friend'&&p.who===w);if(f)f.g.visible=false;const a=actor(NPC[w],ppos.x+(i?2.4:-2.2),ppos.z+(i?3:4),ppos.x,ppos.z);a.who=w;cut.cast[w]=a;return a;}),[bi,dn]=fr;
   m.cleanup.push(()=>{fr.forEach(removePerson);people.filter(p=>p.kind==='friend').forEach(f=>f.g.visible=true);SEC.bagOff();SEC.reset(I);HT.trail.length=0;HT.loud=0;closePanel();});
   walkIn(bi,ppos.x+1.6,ppos.z+1,2.6,ppos.x,ppos.z);walkIn(dn,ppos.x+1.7,ppos.z-.8,2.6,ppos.x,ppos.z);
-  await cutscene([
+  if(!jw)await cutscene([
    {cam:()=>[ppos.x-1.8,1.9,ppos.z+3.4,ppos.x+1.2,1.4,ppos.z],snap:1,until:arrived(bi,dn),max:4},
    {who:'bingo',t:'Макс, есть крупное дело. Банк «Золотой Кот». Вороны прячут там все свои деньги.'},
    {who:'den',t:'Только банк защищён как крепость. Шлюз, камеры, лазеры и круглая стальная дверь.'},
    {who:'max',t:'Чёрт возьми! Тогда сначала разведка. Схожу туда как обычный клиент.'},
    {who:'den',t:'Правильно. Осмотри зал, а потом найди чёрный ход. Я буду ждать в фургоне.'}]);
+  else{const g=actor(NPC.gena,ppos.x+3.6,ppos.z-.6,ppos.x,ppos.z);m.cleanup.push(()=>removePerson(g));g.who='gena';cut.cast.gena=g;walkIn(g,ppos.x+1.7,ppos.z-.4,1.6,ppos.x,ppos.z);walkIn(bi,ppos.x-1,ppos.z+1.7,2.6,ppos.x,ppos.z);walkIn(dn,ppos.x+.5,ppos.z+1.9,2.6,ppos.x,ppos.z);face(player,g.g.position.x,g.g.position.z);
+   await cutscene([{cam:()=>[ppos.x-2.4,1.9,ppos.z-3.2,ppos.x+.8,1.4,ppos.z+.4],snap:1,until:arrived(g),max:3},{who:'gena',t:'Курьер! Есть работа для тонких рук. В ювелирном «Блеск» появился алмаз «Звезда Венис-Бич».'},
+    {who:'max',t:'Дай угадаю. Он в хранилище, а вокруг лазеры и охрана?'},{who:'gena',t:'И ещё подставка с датчиком! Возьмёшь алмаз просто так, и завоет вся улица. Подмени его стекляшкой.'},
+    {who:'bingo',t:'Мы с Дэном в деле. Сначала разведка, как в прошлый раз.'},{who:'max',t:'Ладно, зараза, уговорил. Поехали смотреть.'}]);removePerson(g);}
   fr.forEach(a=>a.g.visible=false);const hide=a=>{a.g.visible=false;a.g.position.set(ox-9,0,oz-60);};fr.forEach(hide);
   // --- разведка
   m.watch=()=>{trailUpd();if(m.scout&&S.al)failMission('Тебя раскрыли на разведке');};
-  if(d2(ppos,B.door)>30)await goTo(B.door,'Едь к банку «Золотой Кот» на разведку',{r:26});
-  await enterGoal('bank','Разведка. Главный вход');
+  if(d2(ppos,B.door)>30)await goTo(B.door,K.go,{r:26});
+  await enterGoal(K.id,K.main);
   await until(()=>{setTarget(at(0,3));objective('Пройди через шлюз: вторая дверь ждёт, пока закроется первая');return ppos.z<oz+4.4;});
   bark('max','Две двери по очереди и рамка. С улицы сюда не вбежишь.');
   const look=async(p,o,t,l)=>{setTarget(p);objective(o);await until(()=>d2(ppos,p)<2.6);await holdAt(p,2,l);bark('max',t);};
-  await look(at(3,-2.6),'Осмотри кассу','Касса за толстым стеклом. Блин, и кнопка тревоги прямо под рукой.','Смотришь на кассу…');
-  await look(at(-9.4,-2.4),'Осмотри служебную дверь слева от касс','Служебная дверь. Без карты её не открыть, зараза.','Смотришь на дверь…');
-  setTarget(at(0,14));objective('Выйди из банка на улицу');await until(()=>!player.inside);
-  await goTo(at(-9.6,-28.4),'Обойди банк сзади и найди чёрный ход',{r:2.2,foot:true});bark('max','А вот и чёрный ход! Машину поставим прямо тут, на углу.');await sleep(1.5);
+  for(const [x,z,o,t,l] of K.look)await look(at(x,z),o,t,l);
+  setTarget(at(0,14));objective('Выйди на улицу');await until(()=>!player.inside);
+  await goTo(at(-9.6,-28.4),'Обойди здание сзади и найди чёрный ход',{r:2.2,foot:true});bark('max','А вот и чёрный ход! Машину поставим прямо тут, на углу.');await sleep(1.5);
   // --- фургон на углу
-  const vq=LAX.proj(new V3(1176,0,81)).pt,van=addCar('van',0,vq.x+2.2,vq.z,Math.PI,'parked');van.story=true;m.cleanup.push(()=>{if(player.car!==van){removeCar(van);}else van.story=false;});
+  const vq=LAX.proj(new V3(ox-20,0,K.van)).pt,van=addCar('van',jw?2:0,vq.x+2.2,vq.z,Math.PI,'parked');van.story=true;m.cleanup.push(()=>{if(player.car!==van){removeCar(van);}else van.story=false;});
   const vp=van.g.position;const by=(a,dx,dz)=>{a.g.visible=true;a.g.position.set(vp.x+dx,footY(vp.x+dx,vp.z+dz),vp.z+dz);};
   by(bi,2.6,1);by(dn,2.7,-.8);face(bi,ox-9,oz-27);face(dn,ox-9,oz-27);
   await goTo(new V3(vp.x+4,0,vp.z),'Подойди к фургону Ящериц на углу',{r:3,foot:true});face(bi,ppos.x,ppos.z);face(dn,ppos.x,ppos.z);face(player,dn.g.position.x,dn.g.position.z);
   await cutscene([{cam:()=>[ppos.x+2.6,2,ppos.z+3.4,dn.g.position.x,1.4,dn.g.position.z],snap:1,who:'max',t:'Камеры, охранник внутри, лазеры и огромный замок. Как будем брать?'},
    {who:'den',t:'Можно тихо: я сделал копию карты и заглушу камеры. Ты войдёшь сзади, как мышь.'},
    {who:'bingo',t:'А можно громко! Втроём через главный вход, с дрелью. Решай, Макс!'}]);
-  let pT=0;const ask=()=>openPanel('План ограбления','Как будем брать банк?',[
+  let pT=0;const ask=()=>openPanel('План ограбления',K.plan,[
     {label:'Тихо',sub:'Один через чёрный ход. Карта уже есть, камеры выключены на 2 минуты. Полиция может ничего не узнать.',btn:'Выбрать',act:()=>{m.plan='quiet';closePanel();}},
     {label:'Громко',sub:'Втроём через главный вход. Дрель сама вскроет дверь, но прибежит охрана и приедет полиция.',btn:'Выбрать',act:()=>{m.plan='loud';closePanel();}}]);
   await until(()=>{if(m.plan)return true;if(!panelOpen&&now>pT){pT=now+1.2;ask();}return false;});
-  const loud=m.plan==='loud';S.plan=m.plan;m.scout=false;HT.loud=loud;HT.trail.length=0;SP.bank.cool=now+420;
+  const loud=m.plan==='loud';S.plan=m.plan;m.scout=false;HT.loud=loud;HT.trail.length=0;B.cool=now+420;
   if(player.cur==='fists'&&loud){if(!player.weapons.pistol){player.weapons.pistol=true;}player.ammo.pistol=Math.max(player.ammo.pistol||0,48);player.cur='pistol';}
   if(loud){// --- громко
     S.drill=1;S.lat='loud';bi.fn=mateFn(1.7);dn.fn=mateFn(3.1);bark('bingo','Маски надели? Погнали!');
-    await until(()=>{setTarget(player.inside?at(0,2):B.door);objective(player.inside?'Проходи через шлюз в зал':'Заходи в банк через главный вход вместе с командой');return player.inside==='bank'&&ppos.z<oz+3.6;});
+    await until(()=>{setTarget(player.inside?at(0,2):B.door);objective(player.inside?'Проходи через шлюз в зал':'Заходи через главный вход вместе с командой');return player.inside===K.id&&ppos.z<oz+3.6;});
     bark('bingo','Всем лежать! Это ограбление!');I.clerk.scared=true;m.cleanup.push(()=>I.clerk.scared=false);await sleep(1.6);SEC.alarm(I,'Тревога! Полиция уже едет');
-    await until(()=>{const g=(I.guards||[]).find(e=>!e.ko);if(S.card||S.forced)return true;if(g){setTarget(g.g.position);objective('Обезвредь охрану в зале');}else{setTarget(I.spot);objective('Нужна карта: забери её у охранника или держи кассира на прицеле');}return false;});
+    if(jw)toast('Витрины можно разбить по дороге: держи F');await until(()=>{const g=(I.guards||[]).find(e=>!e.ko);if(S.card||S.forced)return true;if(g){setTarget(g.g.position);objective('Обезвредь охрану в зале');}else{setTarget(I.spot);objective('Нужна карта: забери её у охранника или держи кассира на прицеле');}return false;});
     bi.stay=at(-1,-1.6);bi.watch=at(0,8);
     await until(()=>{const p=S.grille?S.vp:S.gb;setTarget(p);objective(S.grille?'Поставь дрель на круглую дверь хранилища':'Через служебную дверь в комнату охраны: открой решётку');return S.dr;});
     dn.stay=at(1.2,-16.2);dn.watch=at(-8,-16.5);bark('den','Дрель пошла! Держите охрану подальше от меня!');
@@ -3084,18 +3094,18 @@ async function heistMission(m,sm){m.sec=true;m.scout=true;const I=INT.bank,S=I.s
     bark('den','Есть! Дверь открыта! Набивай сумку, быстро!');
   }else{// --- тихо
     S.card=1;S.cardM.visible=false;walkIn(dn,vp.x+1.4,vp.z+.4,1.6);bark('den','Карта у тебя. Как войдёшь, глушу камеры. Удачи, мышь!');
-    await until(()=>{setTarget(S.db);objective('Тихо зайди через чёрный ход: карта откроет дверь');return player.inside==='bank';});
+    await until(()=>{setTarget(S.db);objective('Тихо зайди через чёрный ход: карта откроет дверь');return player.inside===K.id;});
     S.loop=now+120;let w30=0;toast('Камеры выключены на 2 минуты');
     await until(()=>{const g=S.guards.find(e=>!e.ko),left=S.loop-now;if(left<30&&left>0&&!w30){w30=1;bark('den','Осталось тридцать секунд, и камеры включатся!');}
       const c=left>0?` · камеры выключены ещё ${Math.ceil(left)} сек`:'';
       if(!I.alarmOff&&!S.al){setTarget(I.alarm);objective((g?'Обойди охранника или вырубай его со спины. ':'')+'Отключи сигнализацию в комнате охраны'+c);}
       else if(!S.grille){setTarget(S.gb);objective('Открой решётку кнопкой в комнате охраны'+c);}
       else{setTarget(S.vp);objective('Открой круглый замок: жми, когда стрелка в зелёном'+c);}return S.v>.6;});
-    bark('max','Офигеть, сколько тут денег! Так, спокойно, берём и уходим.');
+    bark('max',K.open);
   }
   // --- добыча
-  await until(()=>{const b=SEC.bag,w=b?b.w:0;if(b)b.hold=1;let q=null,qd=1e9;if(w<54)for(const L of S.loot)if(L.n){const d=d2(L.p,ppos)+(L.kind==='box'?5:0);if(d<qd){qd=d;q=L.p;}}
-    setTarget(player.inside?q||S.db:null);objective(!b?'Набивай сумку: держи F у столов и ячеек':`Сумка ${w} из 60 кг, $${b.v}. Чем тяжелее, тем медленнее. Хватит, значит уходи через чёрный ход`);return b&&!player.inside;});
+  await until(()=>{const b=SEC.bag,w=b?b.w:0;if(b)b.hold=1;let q=null,qd=1e9;const st=S.loot.find(L=>L.kind==='star'&&L.n);if(st&&player.inside){setTarget(st.p);objective(S.al?'Хватай алмаз «Звезда Венис-Бич»!':'Подмени алмаз на стекляшку: жми, когда стрелка в зелёном');return false;}if(w<54)for(const L of S.loot)if(L.n){const d=d2(L.p,ppos)+(L.kind==='box'?5:0);if(d<qd){qd=d;q=L.p;}}
+    setTarget(player.inside?q||S.db:null);objective(!b?'Набивай сумку: держи F у столов и ячеек':`Сумка ${w} из 60 кг, $${b.v}. Чем тяжелее, тем медленнее. Хватит, значит уходи через чёрный ход`);if(!player.inside&&st){setTarget(S.db);objective('Вернись за алмазом!');return false;}return b&&!player.inside;});
   const v=SEC.bag.v,clean=!S.al;for(const a of fr){a.stay=null;a.watch=null;}
   // --- уход
   if(loud){bark('bingo','В фургон, живо! Полиция уже рядом!');fr.forEach(a=>{if(d2(a.g.position,ppos)>9)a.g.position.set(ppos.x+rnd(-1,1),0,ppos.z-1.5);});}else bark('bingo',clean?'Чисто! Никто ничего не заметил. Садись за руль!':'В фургон, живо! Полиция уже рядом!');
@@ -3103,25 +3113,26 @@ async function heistMission(m,sm){m.sec=true;m.scout=true;const I=INT.bank,S=I.s
   const H=LAX.proj(new V3(PARK.x+4,0,PARK.z+26)).pt.clone();
   await until(()=>{setTarget(W.level?null:H);const c=player.car;objective(!c?'Вернись в фургон':W.level?'Оторвись от полиции! Спрячься или уезжай подальше':'Отвези добычу к парку, в убежище Ящериц');if(!c)setTarget(vp);if(van.burnt)failMission('Фургон с добычей сгорел');return c===van&&!W.level&&d2(vp,H)<9;});
   van.vx=van.vz=van.speed=0;exitCar(true);await sleep(1.4);fr.forEach((a,i)=>{a.g.visible=true;a.g.position.set(ppos.x+1.7,footY(ppos.x+1.7,ppos.z),ppos.z+(i?-.8:.9));face(a,ppos.x,ppos.z);});face(player,ppos.x+2,ppos.z);
-  await cutscene([{cam:()=>[ppos.x-1.6,1.9,ppos.z+3.4,ppos.x+1,1.4,ppos.z],snap:1,who:'bingo',t:'Бляха, мы это сделали! Мы взяли «Золотого Кота»!'},
-   {who:'den',t:clean?'Самое смешное: они узнают об этом только утром.':'Шуму было на весь город. Зато какая гонка!'},
-   {who:'max',t:'Рыжий бы нами гордился. Делим добычу и отдыхаем!'}]);
-  SEC.bagOff();const bonus=clean?5000:3000;give(v+bonus);save.stats.rob++;sfx.cash();toast(`Твоя сумка: +$${v}`);toast(`Доля от команды: +$${bonus}`+(clean?' за чистую работу':''));radioNews('bank');sm.cool=now+600;}
+  await cutscene([{cam:()=>[ppos.x-1.6,1.9,ppos.z+3.4,ppos.x+1,1.4,ppos.z],snap:1,who:'bingo',t:K.win},
+   {who:'den',t:clean?K.q:K.l},
+   {who:'max',t:K.e}]);
+  SEC.bagOff();const bonus=K.b[clean?0:1];give(v+bonus);save.stats.rob++;sfx.cash();toast(`Твоя сумка: +$${v}`);toast(`Доля от команды: +$${bonus}`+(clean?' за чистую работу':''));radioNews(K.id);sm.cool=now+600;}
 const SIDE=[
  {id:'heist',L:'О',name:'Ограбление «Золотого Кота»',run:heistMission,again:1,extra:1},
+ {id:'heist2',L:'А',name:'Алмаз «Звезда Венис-Бич»',run:jewelMission,again:1,extra:1},
  {id:'race',L:'Б',name:'Гонка с Тараканами',run:raceMission},
  {id:'pizza2',L:'П',name:'Пицца-марафон',run:pizzaMarathon},
  {id:'truck',L:'Д',name:'Грузовик с игрушками',run:truckMission},
  {id:'thief',L:'Г',name:'Погоня за вором',run:thiefMission},
  {id:'cabin',L:'Т',name:'Тайник Жабы',run:cabinMission,final:1}];
 const GENA=new V3(1200,0,-368);
-function sidePos(){SIDE[0].pos=new V3(PARK.x+6.5,0,PARK.z+10);SIDE[1].pos=new V3(PARK.x-6.5,0,PARK.z+10);const d=doorOf('pizza');SIDE[2].pos=new V3(d.x+6,0,d.z+2.5);SIDE[3].pos=new V3(1060,0,-432);SIDE[4].pos=GENA.clone();SIDE[5].pos=new V3(PARK.x-7,0,PARK.z-4.4);for(const q of SIDE)q.pos.y=curbY(q.pos.x,q.pos.z);
+function sidePos(){SIDE[0].pos=new V3(PARK.x+6.5,0,PARK.z+10);SIDE[1].pos=new V3(GENA.x-11,0,GENA.z+1.5);SIDE[2].pos=new V3(PARK.x-6.5,0,PARK.z+10);const d=doorOf('pizza');SIDE[3].pos=new V3(d.x+6,0,d.z+2.5);SIDE[4].pos=new V3(1060,0,-432);SIDE[5].pos=GENA.clone();SIDE[6].pos=new V3(PARK.x-7,0,PARK.z-4.4);for(const q of SIDE)q.pos.y=curbY(q.pos.x,q.pos.z);
   for(const sm of SIDE){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(1.3,1.8,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff7b00',transparent:true,opacity:0.85,depthWrite:false}));ring.position.y=0.08;g.add(ring);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex(sm.L,'#ff7b00','#fff'),depthTest:true}));sp.scale.set(1.4,1.4,1.4);sp.position.y=2.6;g.add(sp);g.userData.sp=sp;g.position.copy(sm.pos);g.visible=false;scene.add(g);sm.g=g;}}
 function sideAvail(){if(!save||save.story<STORY.length&&!save.free)return [];const sd=save.side||{};const base=SIDE.filter(x=>!x.final&&!x.extra);return SIDE.filter(x=>(!sd[x.id]||x.again&&now>(x.cool||0))&&(!x.final||base.every(y=>sd[y.id])));}
 function nearSide(){if(mission||player.inside||player.car)return null;return sideAvail().find(x=>d2(x.pos,ppos)<2.6)||null;}
 function updSideMarkers(){const av=sideAvail();for(const sm of SIDE){if(!sm.g)continue;const on=av.includes(sm)&&!mission&&!player.inside&&!cut.active;sm.g.visible=on;if(on)sm.g.userData.sp.position.y=2.6+Math.sin(now*3)*0.25;}}
-function startSide(sm){big(sm.name,'Новая миссия',2.5);startMission(sm.name,async m=>{m.side=true;await sm.run(m,sm);}).then(ok=>{if(ok){save.side=save.side||{};save.side[sm.id]=1;radioNews(sm.id);sfx.ok();if(sm.extra)big('Ограбление удалось!','Через 10 минут банк можно взять ещё раз',3.5);else if(!sm.final)big('Миссия пройдена!',sideAvail().some(x=>x.final)?'Открыта последняя миссия «Т» — Тайник Жабы!':'',3.5);saveGame(true);}});}
+function startSide(sm){big(sm.name,'Новая миссия',2.5);startMission(sm.name,async m=>{m.side=true;await sm.run(m,sm);}).then(ok=>{if(ok){save.side=save.side||{};save.side[sm.id]=1;radioNews(sm.id);sfx.ok();if(sm.extra)big('Ограбление удалось!','Через 10 минут можно повторить',3.5);else if(!sm.final)big('Миссия пройдена!',sideAvail().some(x=>x.final)?'Открыта последняя миссия «Т» — Тайник Жабы!':'',3.5);saveGame(true);}});}
 
 // ---------- OPEN WORLD JOBS ----------
 function randomDoorPt(min,max){let b=null;for(let k=0;k<200;k++){const n=pick(LAX.pn),p=new V3(n[0],0,n[1]),d=d2(p,ppos);if(n[0]<850||solid(p.x,p.z))continue;b=p;if(d>=min&&d<=max)return p;}return b;}
@@ -4299,7 +4310,7 @@ function build(I,ox,oz){const id=I.id,S0=SP[id],c=CFG[id],BK=c.t==='bank',K=METR
   const WC=BK?'#efe6d2':'#d9d4de',BC=BK?'#e4e1d8':'#cfd0d6',EX=BK?'#fffaf0':'#2b2f3a',H=5.6,h=3.6;
   // ---- полы и потолки
   K.quad(b.fl,V(-11,F,8.2),V(11,F,8.2),V(11,F,-8.5),V(-11,F,-8.5),3,BK?'#e9ddc6':'#8f8b99',lit,14,11);K.quad(b.ft,V(-11,F,-8.5),V(11,F,-8.5),V(11,F,-26.5),V(-11,F,-26.5),2.5,BK?'#b9b6ae':'#9a9aa2',lit,14,12);
-  K.quad(b.wl,V(-11,H,-8.5),V(11,H,-8.5),V(11,H,8.2),V(-11,H,8.2),3,'#f4efe4',lit,11,8);K.quad(b.wl,V(-11,h,-26.5),V(11,h,-26.5),V(11,h,-4),V(-11,h,-4),3,'#e6e3da',lit,11,10);
+  K.quad(b.ft,V(-10.4,F+.012,-26.45),V(-8.8,F+.012,-26.45),V(-8.8,F+.012,-27.2),V(-10.4,F+.012,-27.2),2.5,'#8f8d86',lit);K.quad(b.wl,V(-11,H,-8.5),V(11,H,-8.5),V(11,H,8.2),V(-11,H,8.2),3,'#f4efe4',lit,11,8);K.quad(b.wl,V(-11,h,-26.5),V(-8.2,h,-26.5),V(-8.2,h,-4),V(-11,h,-4),3,'#e6e3da',lit,2,10);K.quad(b.wl,V(-8.2,h,-26.5),V(11,h,-26.5),V(11,h,-8.5),V(-8.2,h,-8.5),3,'#e6e3da',lit,10,9);
   for(const R of ROOM)for(const [x,y,z] of R.L){if(R.h>4){for(const [r,yy] of [[.62,4.75],[.4,4.95]]){const t=new THREE.TorusGeometry(r,.045,6,26);t.rotateX(Math.PI/2);t.translate(x,yy,z);K.add(b.lp,t,{});}K.add(b.st,K.cyl(.02,.75,x,5.25,z,6),{col:'#b08d3e'});for(let q=0;q<6;q++){const a=q*1.047,s=new THREE.BoxGeometry(.4,.02,.02);s.translate(.2,0,0);s.rotateY(a);s.translate(x,4.95,z);K.add(b.st,s,{col:'#b08d3e'});}}else{bx('lp',x-.55,3.55,z-.16,x+.55,3.59,z+.16,1);bx('pl',x-.62,3.57,z-.22,x+.62,3.6,z+.22,1,'#a9a69e');}}
   // ---- наружные стены: внутренняя сторона и облицовка
   const HB=4.7;for(const s of [-1,1]){const x=s*11;bx('wl',x,0,-26.5,x+s*.2,H,8.4,2.4,WC,'yY');bx(BK?'mb':'pl',x-s*.03,F,-8.5,x,F+.9,8.2,2,BK?'#8d6f52':'#22242e');bx('ext',x+s*.2,0,-8.6,x+s*.75,6.5,9.1,2.4,EX,'y',1);bx('ext',x+s*.2,0,-26.9,x+s*.75,HB,-8.6,2.4,EX,'y',1);bx('ext',x+s*.2,0,-26.9,x+s*.83,.7,9.18,2.4,BK?'#b5a78c':'#15171d','y',1);rc(x,-26.9,x+s*.75,9.1);}
@@ -4326,7 +4337,7 @@ function build(I,ox,oz){const id=I.id,S0=SP[id],c=CFG[id],BK=c.t==='bank',K=METR
   for(const s of [-1,1])bx('st',s*.72-.09,F,3.5,s*.72+.09,2.9,4,1,'#dfe3e6');bx('st',-.81,2.9,3.6,.81,3.06,3.9,1,'#dfe3e6');tx('КОНТРОЛЬ',.8,.13,'#1d2126','#7fd8ff',0,2.98,3.905);for(const s of [-1,1])rc(s*.63,3.5,s*.81,4);
   // ---- стены между комнатами
   const dw=(x0,z0,x1,z1,a,bq,hh,col,top)=>{const hz=Math.abs(x1-x0)>Math.abs(z1-z0);if(hz){wall(x0,z0,a,z0,0,top,col);wall(bq,z0,x1,z0,0,top,col);wall(a,z0,bq,z0,hh,top,col);}else{wall(x0,z0,x0,a,0,top,col);wall(x0,bq,x0,z1,0,top,col);wall(x0,a,x0,bq,hh,top,col);}};
-  dw(-11,-4,-8.5,-4,-10.4,-8.9,2.65,WC,H);// служебная дверь в зале
+  dw(-11,-4,-8.1,-4,-10.4,-8.9,2.65,WC,H);// служебная дверь в зале
   wall(-8.2,-14.4,-8.2,-12.6,0,h,BC);wall(-8.2,-11.2,-8.2,-8.5,0,h,BC);wall(-8.2,-12.6,-8.2,-11.2,2.65,h,BC);// комната охраны
   wall(-8.2,-8.5,-8.2,-7.2,0,H,BC);wall(-8.2,-5.8,-8.2,-4,0,H,BC);wall(-8.2,-7.2,-8.2,-5.8,2.65,H,BC);// проход к кассирам
   dw(-8.2,-8.5,11,-8.5,4.6,6,2.65,WC,H);wall(.6,-14.4,.6,-8.5,0,h,BC);wall(-8.2,-14.4,11,-14.4,0,h,BC);
@@ -4409,9 +4420,9 @@ function tell(t,p,d){robTell(t,p);tellT=now+(d||.4);}
 function take(I,L){const T=LT[L.kind];if(bag&&bag.w+T.w>CAP){if(now>(I.fullT||0)){I.fullT=now+3;toast('Сумка полная! Больше не унести');}return;}if(!bag){bag={v:0,w:0,id:I.id};bagOn();}const v=Math.round(rnd(T.v[0],T.v[1])/50)*50;bag.v+=v;bag.w+=T.w;bag.id=I.id;L.n--;L.ms[L.n].visible=false;sfx.cash();toast(`${T.n}: +$${v}`);bagM.scale.setScalar(.75+.45*bag.w/CAP);I.sec.hp=1;}
 function updBag(){if(!bag)return;if(busyRespawn){bagOff();toast('Полиция забрала сумку');return;}if(bag.hold)return;const I=INT[bag.id];if(player.inside!==bag.id&&!W.level&&d2(ppos,I.o)>110){const v=bag.v;bagOff();give(v);save.stats.rob++;sfx.cash();big('Ушёл с добычей!',`+$${v}`,3);radioNews(RADL[I.id]?I.id:'rob');}}
 // ---------- замок хранилища: стрелка бегает по кругу, жми в зелёном секторе
-function openDial(I){if(dial)return;const n=4;dial={I,k:0,n,a:0,w:2,miss:0,z:rnd(0,6.28),h:.42,f:0};if(!dcv){dcv=document.createElement('canvas');dcv.width=dcv.height=360;dcv.style.cssText='position:fixed;left:50%;top:47%;width:min(210px,46vh);height:min(210px,46vh);transform:translate(-50%,-50%);z-index:7;touch-action:none;cursor:pointer';document.body.append(dcv);dcv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dialHit();});}dcv.style.display='';}
+function openDial(I,star){if(dial)return;const n=star?3:4;dial={I,star,k:0,n,a:0,w:2,miss:0,z:rnd(0,6.28),h:.42,f:0};if(!dcv){dcv=document.createElement('canvas');dcv.width=dcv.height=360;dcv.style.cssText='position:fixed;left:50%;top:47%;width:min(210px,46vh);height:min(210px,46vh);transform:translate(-50%,-50%);z-index:7;touch-action:none;cursor:pointer';document.body.append(dcv);dcv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dialHit();});}dcv.style.display='';}
 function closeDial(){dial=null;if(dcv)dcv.style.display='none';}
-function dialHit(){const D=dial;if(!D||D.f>now)return;D.f=now+.25;if(Math.abs(wrapA(D.a-D.z))<D.h){D.k++;D.ok=now;beep(1200+D.k*160,.08,'triangle',.08);noise(.05,900,.2);if(D.k>=D.n){const S=D.I.sec;closeDial();S.vs=1;S.vt=now;sfx.ok();toast('Замок открыт!');return;}D.w=-Math.sign(D.w)*(2+D.k*.45);D.h=.42-D.k*.055;D.z=D.a+Math.PI*rnd(.6,1.4);}else{D.miss++;D.bad=now;beep(180,.2,'sawtooth',.06);if(D.miss>=3){const I=D.I;closeDial();if(!I.sec.al&&!I.alarmOff)alarm(I,'Замок поднял тревогу!');else{toast('Замок сбился. Попробуй ещё раз');}}}}
+function dialHit(){const D=dial;if(D&&D.star&&D.k===D.n-1&&D.f<=now&&Math.abs(wrapA(D.a-D.z))<D.h){const I=D.I;closeDial();const L=D.star;take(I,L);if(!L.n)toast('Подменил! Вместо алмаза теперь стекляшка');return;}if(!D||D.f>now)return;D.f=now+.25;if(Math.abs(wrapA(D.a-D.z))<D.h){D.k++;D.ok=now;beep(1200+D.k*160,.08,'triangle',.08);noise(.05,900,.2);if(D.k>=D.n){const S=D.I.sec;closeDial();S.vs=1;S.vt=now;sfx.ok();toast('Замок открыт!');return;}D.w=-Math.sign(D.w)*(2+D.k*.45);D.h=.42-D.k*.055;D.z=D.a+Math.PI*rnd(.6,1.4);}else{D.miss++;D.bad=now;beep(180,.2,'sawtooth',.06);if(D.miss>=3){const I=D.I;closeDial();if(!I.sec.al&&(!I.alarmOff||D.star))alarm(I,D.star?'Подставка с датчиком! Тревога!':'Замок поднял тревогу!');else{toast('Замок сбился. Попробуй ещё раз');}}}}
 function drawDial(){const D=dial,x=dcv.getContext('2d');x.clearRect(0,0,360,360);x.save();x.translate(180,180);if(D.bad&&now-D.bad<.25)x.translate(rnd(-5,5),rnd(-5,5));const g=x.createRadialGradient(-40,-50,20,0,0,176);g.addColorStop(0,'#5a6168');g.addColorStop(1,'#15181b');x.fillStyle=g;x.beginPath();x.arc(0,0,172,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#d8b04a';x.stroke();const P=a=>-Math.PI/2+a;x.lineWidth=30;x.strokeStyle='#2ecc71';x.beginPath();x.arc(0,0,138,P(D.z-D.h),P(D.z+D.h));x.stroke();x.strokeStyle='#e8ebee';for(let i=0;i<60;i++){const a=i/60*6.283;x.lineWidth=i%5?2:4;x.beginPath();x.moveTo(Math.cos(a)*(i%5?146:138),Math.sin(a)*(i%5?146:138));x.lineTo(Math.cos(a)*156,Math.sin(a)*156);x.stroke();}
   x.save();x.rotate(D.a);x.fillStyle='#ff5a3c';x.beginPath();x.moveTo(0,-156);x.lineTo(9,-20);x.lineTo(-9,-20);x.fill();x.restore();x.fillStyle='#d8b04a';x.beginPath();x.arc(0,0,58,0,7);x.fill();x.fillStyle='#15181b';x.beginPath();x.arc(0,0,48,0,7);x.fill();for(let i=0;i<D.n;i++){x.fillStyle=i<D.k?'#2ecc71':'#4a5056';x.beginPath();x.arc(-27+i*18,-10,7,0,7);x.fill();}for(let i=0;i<3;i++){x.fillStyle=i<D.miss?'#ff4040':'#4a5056';x.fillRect(-21+i*16,10,10,10);}x.restore();}
 // ---------- каждый кадр внутри
@@ -4435,7 +4446,7 @@ function upd(){for(const I of ALL){const S=I.sec,far=d2(ppos,I.o),vis=far<230;S.
     S.sus=clamp(S.sus+(hit?hit:-.55)*dt,0,1);if(S.sus>=1)alarm(I,'Тебя заметили! Тревога!');else if(hit)tell('Тебя замечают! Спрячься',S.sus);
     if(S.al&&!I.alarmOff&&!S.fT){S.fT=now+8;}if(S.al&&S.fT&&now>S.fT&&!S.forced&&near(S.d1,2)&&holdF()){S.fk=(S.fk||0)+dt;tell('Ломаешь дверь…',S.fk/3);if(Math.random()<dt*6)noise(.06,500,.2);if(S.fk>3){S.forced=1;S.fk=0;toast('Дверь выломана');}}
     if(tellT&&now>tellT){tellT=0;if(!RB)robHud().classList.add('hide');}}
-  updBag();if(dial){const S=dial.I.sec;if(d2(ppos,S.vp)>2.2||S.v||player.aiming&&player.cur!=='fists')closeDial();else{dial.a+=dial.w*dt;drawDial();}}}
+  updBag();if(dial){const S=dial.I.sec;if(d2(ppos,dial.star?dial.star.p:S.vp)>2.2||S.v&&!dial.star||player.aiming&&player.cur!=='fists')closeDial();else{dial.a+=dial.w*dt;drawDial();}}}
 const near=(p,r)=>d2(ppos,p)<r;let f0=false;
 // удерживаем/нажимаем F внутри: возвращает true, если что-то делаем
 function act(I){const S=I.sec,F1=holdF(),dn=F1&&!f0;f0=F1;if(!OW()||cut.active||mission&&(!mission.sec||mission.scout))return false;
@@ -4448,11 +4459,11 @@ function act(I){const S=I.sec,F1=holdF(),dn=F1&&!f0;f0=F1;if(!OW()||cut.active||
   if(!S.card&&dn&&(near(S.d1,1.6)&&!S.forced||near(S.db,1.8))){beep(300,.15,'square',.05);toast('Нужна карта доступа');return true;}
   if(!S.grille&&near(S.gb,1.4)){if(F1){S.grille=1;sfx.ok();noise(.8,300,.15);toast('Решётка открыта');}return F1;}
   if(near(S.vp,1.9)&&!S.v&&!S.vs){if(S.drill){if(!S.dr){if(F1){S.pT=(S.pT||0)+dt;tell('Ставишь дрель…',S.pT/1.5);if(S.pT>1.5){S.pT=0;S.dr={t:0,j:0,nj:rnd(9,15)};drillOn(I);}}else S.pT=0;}else if(S.dr.j&&F1){S.dr.fx=(S.dr.fx||0)+dt;tell('Чинишь дрель…',S.dr.fx/1.4);if(S.dr.fx>1.4){S.dr.j=0;S.dr.fx=0;S.dr.nj=S.dr.t+rnd(10,16);}}return F1;}if(dn&&!dial){openDial(I);return true;}return false;}
-  if(S.v>.6)for(const L of S.loot){if(!L.n||!near(L.p,L.kind==='box'?1.5:1.75))continue;if(F1){L.t+=dt;const T=LT[L.kind];tell(L.kind==='box'?'Вскрываешь ячейку…':'Складываешь в сумку…',L.t/T.t);if(L.kind==='box'&&Math.random()<dt*7)noise(.04,1100,.12);if(L.t>=T.t){L.t=0;take(I,L);}return true;}L.t=0;}
+  if(S.v>.6)for(const L of S.loot){if(!L.n||!near(L.p,L.kind==='box'?1.5:1.75))continue;if(L.kind==='star'&&!S.al){if(dn&&!dial)openDial(I,L);return F1;}if(F1){L.t+=dt;const T=LT[L.kind];tell(L.kind==='box'?'Вскрываешь ячейку…':'Складываешь в сумку…',L.t/T.t);if(L.kind==='box'&&Math.random()<dt*7)noise(.04,1100,.12);if(L.t>=T.t){L.t=0;take(I,L);}return true;}L.t=0;}
   return false;}
 function drillOn(I){const S=I.sec,g=new THREE.Group(),m=M('#e0762a'),d=M('#2b3036');const a=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.5),m),q=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.35,10).rotateX(Math.PI/2),d);q.position.z=-.4;const l=new THREE.Mesh(new THREE.BoxGeometry(.06,1.4,.06),d);l.position.set(0,-.7,.1);g.add(a,q,l);g.position.set(S.ox+3.65,1.62,S.oz-17.6);scene.add(g);S.drM=g;S.bit=q;toast('Дрель работает. Защищайся!');}
 function updDrill(){for(const I of ALL){const S=I.sec,D=S.dr;if(!D||S.v||S.vs)continue;if(D.j){if(now>(D.mT||0)){D.mT=now+6;toast('Дрель заклинило! Почини её');}continue;}D.t+=dt;S.bit.rotation.z+=dt*30;const v=clamp(1-d2(ppos,S.vp)/40,0,1);if(now>(D.sT||0)){D.sT=now+.16;noise(.17,1700,.05*v);if(v>.5)sparks(S.ox+3.65,1.6,S.oz-18.1,2);}if(D.t>D.nj)D.j=1;if(!(tellT>now))tell('Дрель сверлит дверь',D.t/42,.3);if(D.t>=42){S.vs=1;S.vt=now;scene.remove(S.drM);S.drM=null;toast('Дверь вскрыта!');}}}
-function prompt(I){const S=I.sec;if(!OW()||mission&&(!mission.sec||mission.scout))return mission?'':null;if(!I.alarmOff&&near(I.alarm,1.8))return 'Держи F — отключить сигнализацию';for(const p of S.guards)if(!p.ko&&!p.aggro&&near(p.g.position,1.5)&&Math.abs(wrapA(Math.atan2(ppos.x-p.g.position.x,ppos.z-p.g.position.z)-p.g.rotation.y))>1.7)return 'F — тихо вырубить охранника';if(!S.card){if(near(S.cardP,1.6))return 'F — взять карту доступа';for(const p of [...S.guards,...(I.guards||[])])if(p.ko&&near(p.g.position,1.8))return 'F — забрать карту охранника';if(near(S.d1,1.7)&&!S.forced)return S.al?'Держи F — выломать дверь':'Закрыто. Нужна карта доступа';}if(!S.grille&&near(S.gb,1.4))return 'F — открыть решётку';if(near(S.vp,1.9)&&!S.v&&!S.vs)return dial?'F — жми, когда стрелка в зелёном':S.drill?(S.dr?(S.dr.j?'Держи F — починить дрель':''):'Держи F — поставить дрель'):'F — крутить замок';if(S.v>.6)for(const L of S.loot)if(L.n&&near(L.p,L.kind==='box'?1.5:1.75))return 'Держи F — '+(L.kind==='box'?'вскрыть ячейку':LT[L.kind].n);if(bag&&S.v>.6&&ppos.z<S.oz-18.6)return `Сумка: ${bag.w} из ${CAP} кг · $${bag.v}`;return null;}
+function prompt(I){const S=I.sec;if(!OW()||mission&&(!mission.sec||mission.scout))return mission?'':null;if(!I.alarmOff&&near(I.alarm,1.8))return 'Держи F — отключить сигнализацию';for(const p of S.guards)if(!p.ko&&!p.aggro&&near(p.g.position,1.5)&&Math.abs(wrapA(Math.atan2(ppos.x-p.g.position.x,ppos.z-p.g.position.z)-p.g.rotation.y))>1.7)return 'F — тихо вырубить охранника';if(!S.card){if(near(S.cardP,1.6))return 'F — взять карту доступа';for(const p of [...S.guards,...(I.guards||[])])if(p.ko&&near(p.g.position,1.8))return 'F — забрать карту охранника';if(near(S.d1,1.7)&&!S.forced)return S.al?'Держи F — выломать дверь':'Закрыто. Нужна карта доступа';}if(!S.grille&&near(S.gb,1.4))return 'F — открыть решётку';if(near(S.vp,1.9)&&!S.v&&!S.vs)return dial?'F — жми, когда стрелка в зелёном':S.drill?(S.dr?(S.dr.j?'Держи F — починить дрель':''):'Держи F — поставить дрель'):'F — крутить замок';if(S.v>.6)for(const L of S.loot)if(L.n&&near(L.p,L.kind==='box'?1.5:1.75))return L.kind==='star'&&!S.al?(dial?'F — жми, когда стрелка в зелёном':'F — подменить алмаз на стекляшку'):'Держи F — '+(L.kind==='box'?'вскрыть ячейку':LT[L.kind].n);if(bag&&S.v>.6&&ppos.z<S.oz-18.6)return `Сумка: ${bag.w} из ${CAP} кг · $${bag.v}`;return null;}
 // кассира долго держат на прицеле: отдаёт карту
 function clerkCard(I){const S=I.sec;if(S.card)return;S.ct=(S.ct||0)+dt;if(S.ct>7){S.card=1;S.ct=0;bark('cashier','Ладно, ладно! Вот карта от служебной двери!');toast('Карта доступа у тебя!');}}
 function camClamp(cp,I){const S=I.sec,lz=ppos.z-S.oz;cp.x=clamp(cp.x,S.ox-10.75,S.ox+10.75);cp.z=clamp(cp.z,S.oz-26.2,S.oz+8);cp.y=Math.min(cp.y,lz<-8.5||ppos.x-S.ox<-8.3&&lz<-4||cp.z-S.oz<-8.5?3.35:5.1);}
