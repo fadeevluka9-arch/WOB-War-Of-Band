@@ -4,8 +4,7 @@
 
 ## Как запустить
 
-- **На сайте:** https://fadeevluka9-arch.github.io/WOB-War-Of-Band/
-- **Одним файлом:** открой `goryachaya-dostavka.html` в браузере. Вся игра и все 387 голосов внутри, интернет не нужен.
+- Играть на сайте: https://fadeevluka9-arch.github.io/WOB-War-Of-Band/
 - Подойдёт свежий Chrome, Edge, Safari или Firefox. На телефоне держи экран горизонтально.
 - Игра сохраняется в браузере сама. Ещё можно сохраниться дома или в паузе.
 
